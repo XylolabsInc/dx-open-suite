@@ -1,0 +1,12 @@
+[submodule "driver"]
+	path = driver
+	url = https://github.com/XylolabsInc/dx-open-driver.git
+	branch = main
+[submodule "runtime"]
+	path = runtime
+	url = https://github.com/XylolabsInc/dx-open-runtime.git
+	branch = main
+[submodule "compiler"]
+	path = compiler
+	url = https://github.com/XylolabsInc/dx-open-compiler.git
+	branch = main

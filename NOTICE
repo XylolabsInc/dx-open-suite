@@ -1,0 +1,11 @@
+dx-open-suite
+Copyright (c) 2026 Jiyong Youn (Xylolabs Inc.)
+
+This repository bundles three Git submodules under separate licenses:
+
+- driver/   (XylolabsInc/dx-open-driver)   GPL-2.0-only (driver/), Apache-2.0 (thunderbolt-linux/)
+- runtime/  (XylolabsInc/dx-open-runtime)  Apache-2.0
+- compiler/ (XylolabsInc/dx-open-compiler) Apache-2.0
+
+Suite wrapper scripts, Makefile, and documentation are licensed under Apache-2.0.
+See each submodule's LICENSE and NOTICE files for full terms.
