@@ -21,6 +21,8 @@
 
 One Git repository tying together the three open-source DEEPX DX-M1 components as Git submodules: the `dxm1-open` Linux DKMS driver patchset, the Rust runtime (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`) with no `libdxrt.so`, and the `dxcc` ONNX-to-DXNN v9 compiler with no `dx-com`.
 
+[Engineering documentation](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md)
+
 ## Submodules
 
 | Path | Repository | Role | Language | License |
