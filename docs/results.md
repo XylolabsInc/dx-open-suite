@@ -32,4 +32,4 @@ Paired decode runs hold the open runtime fixed across five alternating 128-token
 | Qwen3-0.6B | 27.9 | 25.4 | Fused FFN |
 | LFM3-1.7B | 56.0 | 51.2 | Fused FFN (two-slice down projection) + ShortConv |
 
-Full timing, W6 thermal conditions, KL, and top-1 traces: [compiler BENCHMARKS.md](https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/BENCHMARKS.md#linear-chains-in-one-graph).
+Full fused timing, KL, and top-1 traces: [linear chains](https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/BENCHMARKS.md#linear-chains-in-one-graph); W6 thermal conditions and packed timings: [packed weights](https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/BENCHMARKS.md#packed-weights).
