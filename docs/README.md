@@ -1,12 +1,12 @@
 # Suite engineering docs
 
-The suite's [Makefile](../Makefile) builds the pinned driver, runtime and compiler submodules. Start with [Getting started](getting-started.md) to run a generated model on a DX-M1.
+[Makefile](../Makefile) builds the pinned driver, runtime, and compiler submodules. Start with [Getting started](getting-started.md).
 
-| Topic | What it covers |
+| Topic | Scope |
 | --- | --- |
-| [Benchmark method](benchmark-method.md) | Same-host comparison, timing boundaries, thermal gates and accuracy checks |
-| [Results](results.md) | Open-stack and vendor rates under the recorded conditions |
-| [Hardware notes](hardware-notes.md) | Observed memory, cores, clocks and PCIe transfer rates |
-| [Licensing and provenance](licensing-and-provenance.md) | Source and license of each component and the inputs obtained separately |
+| [Benchmark method](benchmark-method.md) | Same-host protocol, timing boundaries, thermal gates, accuracy |
+| [Results](results.md) | Open-stack and vendor rates under recorded conditions |
+| [Hardware notes](hardware-notes.md) | Memory, cores, clocks, PCIe transfer rates |
+| [Licensing](licensing.md) | Component licenses, pinned revisions, external dependencies |
 
-[Compiler documentation](https://github.com/XylolabsInc/dx-open-compiler) covers command emission, quantization and validation. [Runtime documentation](https://github.com/XylolabsInc/dx-open-runtime/blob/496a7ac46b430df06659bcd5dbdeb5c6dc9dc0e3/runtime/README.md) covers the graph and pack interfaces.
+[Compiler docs](https://github.com/XylolabsInc/dx-open-compiler): command emission, quantization, validation. [Runtime docs](https://github.com/XylolabsInc/dx-open-runtime/blob/496a7ac46b430df06659bcd5dbdeb5c6dc9dc0e3/runtime/README.md): graph and pack interfaces.
