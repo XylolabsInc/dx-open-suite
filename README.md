@@ -59,7 +59,7 @@ make install-driver DX_SOURCE=/tmp/dx_rt_npu_linux_driver
 ./compiler/target/release/dxcc compile model.onnx --calib calib.npy -o model.dxnn --weights gptq
 
 # 3. Run an LLM pack on DX-M1
-huggingface-cli download Xylolabs/LFM3-1.7B-DX-M1 --local-dir lfm3-dxm1
+huggingface-cli download Xylolabs/LFM3-1.7B-DEEPX --local-dir lfm3-dxm1
 ./runtime/runtime/target/release/dx_open_llm --lfm3 --pack lfm3-dxm1/pack --graphs lfm3-dxm1/graphs \
   --ids prompt.ids --max-new 64 --ctx 1280 --output results
 ```
