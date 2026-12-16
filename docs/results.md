@@ -2,6 +2,12 @@
 
 Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Accelerator: DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s), firmware 2.7.6, `dxm1-open 3.2.2`.
 
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="../assets/dx-m1-runtime-comparison-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="../assets/dx-m1-runtime-comparison-light.png">
+  <img alt="DEEPX DX-M1 open runtime vs vendor DX-RT comparison" src="../assets/dx-m1-runtime-comparison-light.png" width="100%">
+</picture>
+
 ## Open compiler and runtime versus DX-COM and DX-RT
 
 All three cores under the [cool-gated vision method](benchmark-method.md#same-host-vision-comparison). Open path: `dxcc cnn` (RGB stem, resident schedule, queue depth 3; MobileNetV2 uses GPTQ and bias correction). Vendor path: Q-Lite DXNN under DX-RT 3.5.1. FPS ranges span two alternating rounds; accuracy uses the 5,000-image ImageNet subset ([compiler results](https://github.com/XylolabsInc/dx-open-compiler/blob/main/docs/results.md)).

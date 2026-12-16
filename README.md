@@ -66,6 +66,14 @@ huggingface-cli download Xylolabs/LFM3-1.7B-DX-M1 --local-dir lfm3-dxm1
 
 Pull latest `main` across all three submodules with `make update`.
 
+## Runtime comparison
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/dx-m1-runtime-comparison-dark.png">
+  <source media="(prefers-color-scheme: light)" srcset="assets/dx-m1-runtime-comparison-light.png">
+  <img alt="DEEPX DX-M1 open runtime vs vendor DX-RT comparison" src="assets/dx-m1-runtime-comparison-light.png" width="100%">
+</picture>
+
 ## Related
 
 - [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot): openpilot driving and driver-monitoring models for DX-M1.
