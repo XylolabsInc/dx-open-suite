@@ -16,7 +16,7 @@
   <a href="docs/README.md">Docs</a> ·
   <a href="https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md">Benchmarks</a> ·
   <a href="https://github.com/XylolabsInc/dx-openpilot">dx-openpilot</a> ·
-  <a href="https://huggingface.co/collections/Xylolabs/deepx-npu">DEEPX NPU weights</a>
+  <a href="https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5">DEEPX NPU weights</a>
 </p>
 
 Umbrella repo pinning the three open-source DEEPX DX-M1 components as Git submodules (`dxm1-open 3.2.2`, Rust runtime, and `dxcc` compiler), with no `libdxrt.so` or `dx-com`.

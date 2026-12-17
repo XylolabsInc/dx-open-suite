@@ -248,7 +248,7 @@ Independent community project; not affiliated with, endorsed by, or sponsored by
 - DEEPX DX-RT v9 model parser: https://github.com/DEEPX-AI/dx_rt/blob/9b815efa31c1f81440e7ee3c79ba85a5bd28ca1a/lib/include/dxrt/parsers/v9_model_parser.h
 - dx-open-compiler format notes: https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/FORMAT.md
 - dx-open-compiler benchmarks: https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/BENCHMARKS.md
-- dx-open-compiler device runs: https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/ORIGINS.md
-- dx-open-driver execution ABI and dispatch latency: https://github.com/XylolabsInc/dx-open-driver/blob/8ea650e5d32755d57bfc7e29f4ac8cdefda66ba0/driver/README.md
+- dx-open-compiler validation and results: https://github.com/XylolabsInc/dx-open-compiler/blob/main/docs/validation.md
+- dx-open-driver execution ABI and dispatch latency: https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/interfaces.md and https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/testing.md
 - dx-open-runtime: https://github.com/XylolabsInc/dx-open-runtime/blob/496a7ac46b430df06659bcd5dbdeb5c6dc9dc0e3/runtime/README.md
 - Suite hardware notes, results and benchmark method: [hardware-notes.md](hardware-notes.md), [results.md](results.md), [benchmark-method.md](benchmark-method.md)
