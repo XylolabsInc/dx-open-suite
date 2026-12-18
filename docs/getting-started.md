@@ -2,7 +2,7 @@
 
 ## Check out the pinned components
 
-Linux host with Rust 1.100+ (`runtime/`, default x86-64-v3), Rust 1.98+ (`compiler/`), C compiler, Git, and Make ([README](../README.md#quickstart), [runtime build & Python bindings](https://github.com/XylolabsInc/dx-open-runtime/blob/b27d78928f92939a83aa5301ba00ce84f24cc4d7/runtime/README.md#build)).
+Linux host with Rust 1.100+ (`runtime/`, default x86-64-v3), Rust 1.98+ (`compiler/`), C compiler, Git, and Make ([README](../README.md#quick-start), [runtime build & Python bindings](https://github.com/XylolabsInc/dx-open-runtime/blob/b27d78928f92939a83aa5301ba00ce84f24cc4d7/runtime/README.md#build)).
 
 ```sh
 git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
