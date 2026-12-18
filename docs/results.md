@@ -1,6 +1,9 @@
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc. -->
+
 # Comparison results
 
-Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Accelerator: DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s), firmware 2.7.6, `dxm1-open 3.2.2`.
+Host: AMD Ryzen 5 9600X (6C/12T), AMD B850, 64 GB (2x32 GB) DDR5-5200, 2 TB NVMe SSD (PCIe 5.0 x4, 32 GT/s), Ubuntu 26.04.1 LTS (Linux 7.0.0-48-generic). Accelerator: DEEPX DX-M1 (4 GB, PCIe 3.0 x4, 8 GT/s), firmware 2.7.6, `dxm1-open 3.2.2`. Full LLM, VLM, and speech scoreboards live in [npu-benchmarks](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md).
 
 ## Open compiler and runtime versus DX-COM and DX-RT
 
@@ -21,7 +24,7 @@ DX-COM 2.5.1 variants on the open runtime vs public Q-Lite DXNN on DX-RT (same b
 | YOLOv8s, Q-Lite rebuild | 364.15 | 365.06 | 47.99 | 48.33 |
 | YOLO11n, split class head | 420.90 | 432.86 | 41.97 | 41.90 |
 
-`dxcc`'s YOLO11n graph 1 decomposition has host-model and command-form results; full-device timing and accuracy remain open ([coverage](https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/README.md#coverage-vs-dx-com-251)).
+`dxcc`'s YOLO11n graph 1 decomposition has host-model and command-form results; full-device timing and accuracy remain open ([coverage](https://github.com/XylolabsInc/dx-open-compiler/blob/main/README.md#coverage-vs-dx-com-251)).
 
 ## LLM graph comparison
 
@@ -32,4 +35,4 @@ Paired decode runs hold the open runtime fixed across five alternating 128-token
 | Qwen3-0.6B | 27.9 | 25.4 | Fused FFN |
 | LFM3-1.7B | 56.0 | 51.2 | Fused FFN (two-slice down projection) + ShortConv |
 
-Full fused timing, KL, and top-1 traces: [linear chains](https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/BENCHMARKS.md#linear-chains-in-one-graph); W6 thermal conditions and packed timings: [packed weights](https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/BENCHMARKS.md#packed-weights).
+Full fused timing, KL, and top-1 traces: [linear chains](https://github.com/XylolabsInc/dx-open-compiler/blob/main/BENCHMARKS.md#linear-chains-in-one-graph). W6 thermal conditions and packed timings: [packed weights](https://github.com/XylolabsInc/dx-open-compiler/blob/main/BENCHMARKS.md#packed-weights).

@@ -65,7 +65,9 @@ For a calibration range `[lo, hi]`, the stored constants are `s = (hi - lo) / 25
 | `[-1, 1]` | 127.498046875 | -0.5019378662 | -1 | -0.498 |
 | `[-128/127, 1]` | 126.998046875 | -0.0019378364 | 0 | +0.002 |
 
-A graph compiled on a symmetric range has no code for zero. The `eps` term makes `1 / s` slightly less than 127.5, so `OFF` is -0.502 rather than -0.5 and zero lands on code -1 (with -0.5 exactly, ties to even would give code 0). Every zero input then adds `-0.498 * S[n] * q_w[n, k]` to output n, and an all-zero row returns `-0.498 * S[n] * sum_k q_w[n, k]` instead of 0; device outputs agree with this to 1.5e-5 with 0% to 99% zero inputs. Projection graphs fed per-token absmax inputs on `[-1, 1]`, as in the released DX-COM-compiled LLM packs and in `dxcc compile --plus` (range `[-clip, clip]`), carry this bias on sparse rows such as post-SiLU activations. A range of `[-128/127, 1]`, or any range whose zero point is a whole number, keeps zero exact: the step grows from 2/255 to 1/127 (0.4%) and inputs in `[-1, 1]` no longer use code -128. The two-plane graphs use `INV = R(127 / r)` for a calibrated magnitude `r`, and `OFF = 0`.
+A graph compiled on a symmetric range has no code for zero. The `eps` term makes `1 / s` slightly less than 127.5, so `OFF` is -0.502 rather than -0.5 and zero lands on code -1 (with -0.5 exactly, ties to even would give code 0). Every zero input then adds `-0.498 * S[n] * q_w[n, k]` to output n, and an all-zero row returns `-0.498 * S[n] * sum_k q_w[n, k]` instead of 0. Device outputs agree with this to 1.5e-5 with 0% to 99% zero inputs.
+
+Projection graphs fed per-token absmax inputs on `[-1, 1]`, as in released DX-COM LLM packs and `dxcc compile --plus` (`[-clip, clip]`), carry this bias on sparse rows such as post-SiLU activations. Calibrating on `[-128/127, 1]`, or any range whose zero point is a whole number, keeps zero exact: the step grows by 0.4% (from 2/255 to 1/127) and inputs in `[-1, 1]` no longer use code -128. Two-plane graphs use `INV = R(127 / r)` for a calibrated magnitude `r`, and `OFF = 0`.
 
 ## Device memory and DMA
 
@@ -154,7 +156,7 @@ The driver keeps DEEPX's message ioctl (`0x40184400`: a 24-byte envelope pointin
 | `EXEC_SUBMIT`, `EXEC_WAIT` | `0x4445`, `0x4446` | split submit and completion, one outstanding job per file |
 | `EXEC_CHAIN` | `0x40244447` | run 2 to 8 single-graph plans with intermediates left in device DRAM |
 
-Host buffers come in three kinds: a shared mapping whose first page holds completion records (1 MiB, or up to 4 MiB under ABI 4), registered buffers pinned per direction and exact length before the mapping is made, and per-transfer mapping on the legacy path. The ABI 4 paths have no silicon timing yet.
+Host buffers come in three kinds: a shared mapping whose first page holds completion records (1 MiB, or up to 4 MiB under ABI 4), registered buffers pinned per direction and exact length before the mapping is made, and per-transfer mapping on the legacy path. `Session` defaults to ABI 3 synchronous calls; `--async-reap` opts into ABI 4 submit/wait and `Session::run_chain` chains compatible plans, while full ABI 4 silicon timing tables remain open.
 
 dx-open-runtime leaves page 0 of device DRAM unused, puts one activation arena shared by all resident graphs after it, and packs command and weight blobs downward from the top. Graphs stay resident for the life of a session; dense LLM packs that do not fit with their prompt graphs swap a prompt bank against the decode bank.
 
@@ -171,9 +173,10 @@ A completion with a bad status ends only that session (`EIO` afterward). A 3 s r
 | `dx-uapi` | wire layouts with size and offset assertions; every ioctl, `mmap` and pinned buffer |
 | `dxnn` | DXNN v9 container and tensor encodings |
 | `dx-rt` | `Device` (identity, capabilities, scheduling, recovery) and `Session` (resident graphs, arena, plans, single, batched and chained runs) |
-| `dx-llm` | dense, LFM3 and VLM decoders, host math, INT8 and two-plane encoders (scalar, AVX2, NEON), prompt rows, sampling |
+| `dx-llm` | dense, LFM3, VLM, Nemotron-H, and SmolVLA decoders, host math, INT8 and two-plane encoders (scalar, AVX2, NEON), prompt rows, sampling |
 | `dx-pack` | `.dxpack` bundles and `xylo_ext` metadata, memory and chain planners, hybrid host/NPU graph runner |
-| `dx-cli`, `dx-capi`, `dx-python` | `dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_pack`; C and Python bindings |
+| `dx-profiler` | Perfetto / Chrome Trace exporter and LPDDR5 bandwidth/hotspot analyzer |
+| `dx-cli`, `dx-capi`, `dx-python` | `dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_pack`, `dx_open_prof`; C and Python bindings |
 
 A session parses each file, opens and locks `/dev/dxrt0`, checks `IDENTIFY` and capabilities, places and uploads the blobs, registers buffers, maps the window and installs one plan per graph. Each run encodes inputs into the window or a registered buffer, executes the plan, checks the completion record and decodes outputs.
 
@@ -187,7 +190,7 @@ Fused feed-forward graphs keep the gated product on the device by splitting each
 
 Prompt processing uses separate graphs over 16, 32 or 128 rows (scaled projections give each row its own gain), while the host runs attention and updates the KV cache and recurrent state for the prompt rows. Some prompt graphs take INT8 codes that the host computes with the device's own `[-1, 1]` conversion, bit for bit. A 128-row two-plane feed-forward graph moves 1.5 MB per call over PCIe against 13.25 MB for DX-COM's separate gate/up and down graphs, at 10.77 against 4.80 ms of device time for twice the multiplies.
 
-`dx_open_vlm` runs the text decoders of Qwen3-VL, Qwen3.5 and Gemma 4 this way. Vision encoders are separate graphs; feeding their features into the text decoder, and any vision-language-action pipeline, are not implemented in these repositories.
+`dx_open_vlm` runs the Qwen3-VL, Qwen3.5, Gemma 4, and Nemotron-H decoders this way. Both `dx_open_vlm` and `dx_open_llm` accept spliced multimodal embeddings (`--embeds`, `--splice`) and scoped on-device vision or audio encoders (`--vision-graph`, `--audio-graph`) that release DRAM before loading the decoder. `dx_open_vla` runs SmolVLA action-chunk inference on the same session layer.
 
 ## Throughput limits
 
@@ -204,7 +207,9 @@ Isolated LFM3-1.7B projections on one module: firmware time on one core, and inf
 | down | W4 | 409 | 38.5 | 19.3 | 4890 | 38.5 |
 | down | W2 | 381 | 41.3 | 10.4 | 6615 | 26.1 |
 
-Three regimes follow (inferred). DRAM caps the module at about 43 GB per second, and one core streaming INT8 weights through a K = 2048 projection nearly reaches it. On one pixel a core consumes at most about 52 to 58 G weights per second on that projection, under 1.5% of 4096 MACs per cycle, so narrow weights on one core are limited on the compute side, by the multipliers or by the weight path from SRAM. W2 on three cores reaches only 26 to 31 GB per second, for a reason not yet known. A second pixel is nearly free: the two-plane feed-forward graph takes 1309 µs against 1140 µs for DX-COM's one-pixel graph.
+Three regimes follow (inferred). DRAM caps the module at about 43 GB per second, and one core streaming INT8 weights through a K = 2048 projection nearly reaches it. On one pixel a core consumes at most about 52 to 58 G weights per second on that projection, under 1.5% of 4096 MACs per cycle, so narrow weights on one core are limited on the compute side, by the multipliers or by the weight path from SRAM.
+
+W2 on three cores reaches only 26 to 31 GB per second, for a reason not yet known. A second pixel is nearly free: the two-plane feed-forward graph takes 1309 µs against 1140 µs for DX-COM's one-pixel graph.
 
 Decode follows the DRAM limit. The INT8 LFM3-1.7B fused stack spends 37.7 ms per token in layer graphs, 6.5 ms in the head and 6.7 ms between calls; its 1734 MB of weights over 44 ms of device time is about 39 GB per second (inferred). Packed W6 cut the token from 48.57 ms (INT8, an earlier series on the same module) to 41.28 ms in cool rounds. Splitting the W6 feed-forward graphs over three cores was slower (40.70 against about 40.0 ms per token) because dispatch, output gaps and host reduction cost more than the cores saved.
 
@@ -246,9 +251,9 @@ Independent community project; not affiliated with, endorsed by, or sponsored by
 - DEEPX Linux driver v2.7.0, eDMA and BAR layout: https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/blob/v2.7.0/modules/pci_deepx/dw-edma-pcie.c
 - DEEPX Linux driver v2.7.0, response queues: https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/blob/v2.7.0/modules/include/dx_message.h
 - DEEPX DX-RT v9 model parser: https://github.com/DEEPX-AI/dx_rt/blob/9b815efa31c1f81440e7ee3c79ba85a5bd28ca1a/lib/include/dxrt/parsers/v9_model_parser.h
-- dx-open-compiler format notes: https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/FORMAT.md
-- dx-open-compiler benchmarks: https://github.com/XylolabsInc/dx-open-compiler/blob/69471355b33a417ce989f00ba1ed3d35915d0f4c/BENCHMARKS.md
+- dx-open-compiler format notes: https://github.com/XylolabsInc/dx-open-compiler/blob/main/FORMAT.md
+- dx-open-compiler benchmarks: https://github.com/XylolabsInc/dx-open-compiler/blob/main/BENCHMARKS.md
 - dx-open-compiler validation and results: https://github.com/XylolabsInc/dx-open-compiler/blob/main/docs/validation.md
 - dx-open-driver execution ABI and dispatch latency: https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/interfaces.md and https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/testing.md
-- dx-open-runtime: https://github.com/XylolabsInc/dx-open-runtime/blob/496a7ac46b430df06659bcd5dbdeb5c6dc9dc0e3/runtime/README.md
+- dx-open-runtime: https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md
 - Suite hardware notes, results and benchmark method: [hardware-notes.md](hardware-notes.md), [results.md](results.md), [benchmark-method.md](benchmark-method.md)
