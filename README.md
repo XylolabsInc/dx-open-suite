@@ -26,7 +26,7 @@ Umbrella repo pinning the three open-source DEEPX DX-M1 components as Git submod
 | Path | Repository | Role | License |
 | --- | --- | --- | --- |
 | `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open 3.2.2` DKMS patchset (`dx_dma`, `dxrt_driver`), PCIe and Thunderbolt/USB4, ABI 3/4 ioctls (C) | GPL-2.0-only / Apache-2.0 |
-| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime over `/dev/dxrt0` (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_pack`, C/Python bindings) | Apache-2.0 |
+| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime over `/dev/dxrt0` (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_pack`, `dx_open_prof`, C/Python bindings) | Apache-2.0 |
 | `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | ONNX and LLM block compiler (`dxcc`) to DXNN v9 (GPTQ/MSE/MinMax, fused FFN/ShortConv, 6/4/2-bit packing; Rust) | Apache-2.0 |
 
 ## Quick start

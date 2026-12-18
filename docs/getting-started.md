@@ -1,8 +1,11 @@
+<!-- SPDX-License-Identifier: Apache-2.0
+     Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc. -->
+
 # Build and run the suite
 
 ## Check out the pinned components
 
-Linux host with Rust 1.100+ (`runtime/`, default x86-64-v3), Rust 1.98+ (`compiler/`), C compiler, Git, and Make ([README](../README.md#quick-start), [runtime build & Python bindings](https://github.com/XylolabsInc/dx-open-runtime/blob/b27d78928f92939a83aa5301ba00ce84f24cc4d7/runtime/README.md#build)).
+Linux host with Rust 1.100+ (`runtime/`, default `x86-64-v3`), Rust 1.98+ (`compiler/`), C compiler, Git, and Make ([README](../README.md#quick-start), [runtime build](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md#build)).
 
 ```sh
 git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
@@ -15,11 +18,11 @@ make build
 make test
 ```
 
-Without `--recurse-submodules`, run `make init` first. [Makefile](../Makefile) builds `runtime/runtime/Cargo.toml` and `compiler/Cargo.toml` into `$CARGO_TARGET_DIR/release`; `make update` advances submodules to their tracked remote branches. Record superproject commit and `git submodule status` for reproduction.
+Without `--recurse-submodules`, run `make init` first. [Makefile](../Makefile) builds `runtime/runtime/Cargo.toml` and `compiler/Cargo.toml` into `$CARGO_TARGET_DIR/release`, and `make update` advances submodules to their tracked remote branches. Record the superproject commit and `git submodule status` for reproduction.
 
 ## Install the driver and confirm the board
 
-Requires kernel headers, `dkms`, upstream `dx_rt_npu_linux_driver` tag `v2.7.0`, no active DX-M1 clients, and read/write permissions on `/dev/dxrt0` ([driver install](https://github.com/XylolabsInc/dx-open-driver/blob/e0417be745b98dad26fb96f04d1a3f5ce508be69/driver/README.md#install-dkms)).
+Requires kernel headers, `dkms`, upstream `dx_rt_npu_linux_driver` tag `v2.7.0`, no active DX-M1 clients, and read/write permissions on `/dev/dxrt0` ([driver install](https://github.com/XylolabsInc/dx-open-driver/blob/main/driver/README.md#install-dkms)).
 
 ```sh
 git clone --branch v2.7.0 https://github.com/DEEPX-AI/dx_rt_npu_linux_driver.git \
@@ -33,11 +36,11 @@ DXCC="$CARGO_TARGET_DIR/release/dxcc"
 "$DXRT" --caps
 ```
 
-For an install-free build, run `make build-driver DX_SOURCE=... DRIVER_OUT=...` (recreates `DRIVER_OUT`). Compare reported firmware, driver, and channel count with hardware-notes.md and [runtime README](https://github.com/XylolabsInc/dx-open-runtime/blob/b27d78928f92939a83aa5301ba00ce84f24cc4d7/runtime/README.md).
+For an install-free build, run `make build-driver DX_SOURCE=... DRIVER_OUT=...` (recreates `DRIVER_OUT`). Compare reported firmware, driver, and channel count with hardware-notes.md and [runtime README](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md).
 
 ## Run a generated model
 
-`dxcc testgen` generates a synthetic linear projection, calibration samples, and four raw frames (`<tensor>_<frame>.bin`, matching `--inspect` names and byte sizes; [compiler CLI](https://github.com/XylolabsInc/dx-open-compiler/blob/50cc3d509855449a6fd9f6ff3522ddeb6c032a1a/crates/dxcc/src/main.rs#L109-L139), [runtime CLI](https://github.com/XylolabsInc/dx-open-runtime/blob/b27d78928f92939a83aa5301ba00ce84f24cc4d7/runtime/crates/dx-cli/src/bin/dx_open_rt.rs#L23-L45)).
+`dxcc testgen` writes a synthetic linear projection, calibration samples, and four raw frames (`<tensor>_<frame>.bin`, matching `--inspect` names and byte sizes; [compiler CLI](https://github.com/XylolabsInc/dx-open-compiler/blob/main/crates/dxcc/src/main.rs), [runtime CLI](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/crates/dx-cli/src/bin/dx_open_rt.rs)).
 
 ```sh
 "$DXCC" testgen --k 64 --n 64 -o "$DX_WORK/probe"
@@ -51,7 +54,7 @@ cd "$DX_WORK/probe"
 
 `dxcc check` compares host-emulated output against float ONNX; pass stacked FP32 device outputs (`.npy`) to `dxcc check --device` for silicon parity.
 
-LFM3 run (`pack/` host tensors/scales, `graphs/` DXNNs, `prompt.ids` first-line token IDs; other families and prefill flags in [runtime docs](https://github.com/XylolabsInc/dx-open-runtime/blob/b27d78928f92939a83aa5301ba00ce84f24cc4d7/runtime/README.md#llm-decoding)):
+LFM3 run (`pack/` host tensors and scales, `graphs/` DXNNs, `prompt.ids` first-line token IDs; other families and prefill flags live in the [runtime docs](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md#llm-decoding)):
 
 ```sh
 "$CARGO_TARGET_DIR/release/dx_open_llm" --lfm3 \
