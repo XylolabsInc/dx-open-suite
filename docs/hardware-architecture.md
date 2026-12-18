@@ -10,26 +10,50 @@ How the DEEPX DX-M1 M.2 module computes, what a DXNN v9 graph asks of it, and ho
 | Item | Value |
 | --- | --- |
 | INT8 compute | 25 TOPS |
-| Process | Samsung Foundry 5 nm |
+| Process | Samsung Foundry 5 nm ([lineage](#soc-lineage-and-ip)) |
 | Package | FC-BGA, 17 x 17 mm, 625 balls |
 | Host link | PCIe Gen3 x4 (Gen1/2 and x1/x2 also supported) |
-| Memory interface | LPDDR4X or LPDDR5, up to 8 GB |
-| M.2 module | 2280 M-key, 4 GB LPDDR5 as two 2 GB packages, 1 Gbit NAND |
+| Memory interface | Four x16 channels of LPDDR4X (up to 4,266 Mbps) or LPDDR5 (up to 6,400 Mbps), up to 8 GB |
+| M.2 module | 2280 M-key, 4 GB LPDDR5 at 5,600 MT/s as two 2 GB packages, 1 Gbit NAND |
 | Module power | 5 W maximum |
-| NPU cores | 3 |
+| NPU cores | 3, labeled "Genesis NPU" in DEEPX's block diagram |
+| Control CPU | One CPU block in DEEPX's 2025 block diagram; its 2023 design showed dual Arm Cortex-A and dual Cortex-M7 blocks. Production cores not confirmed |
 | Device DRAM visible to the host | about 3.92 GiB |
 | NPU clock | 1000 MHz; 800 MHz near 91 °C, back to 1000 MHz near 75 °C |
 
-No public DEEPX figure gives the MAC count, SRAM size or LPDDR5 bus width of the DX-M1; the rows that cover them below are compiled limits or inferences.
+DEEPX's 2023 design talks give an NPU of 12K MACs and 8.25 MB of SRAM for the DX-M1; we found no later public figure. The rows below that cover them are compiled limits or inferences.
+
+## SoC lineage and IP
+
+DEEPX designs the DX-M1 on its own NPU architecture. Samsung Foundry makes it on 5 nm, Rambus supplies the LPDDR5 controller, and Korean press names Gaonchips, a Samsung Foundry design partner, as the design house. We found no public source that links the DX-M1 to SiFive or SEMIFIVE.
+
+| Claim | Status | Source |
+| --- | --- | --- |
+| DEEPX builds the DX-M1 on its own NPU architecture, and Samsung Foundry makes it on 5 nm | Public (DEEPX, 2026-12-04) | [5] |
+| Start of mass production | Conflicting: DEEPX (2026-12-04) dates it to August 2025; ZDNet Korea (2024-10-02) reported that it had begun the month before | [5], [4] |
+| The DX-M1 integrates Rambus LPDDR5 controller IP | Public (Rambus, 2026-02-10) | [6] |
+| DEEPX signed a DX-M1 mass-production contract with Gaonchips in 2024 and built prototypes with Gaonchips on Samsung 5, 14 and 28 nm multi-project wafers | Reported by HelloT (2024-08-08); DEEPX's own release names Gaonchips as Samsung Foundry's design partner for the 2 nm DX-M2 | [2], [1] |
+| Three "Genesis NPU" blocks, one CPU block, PCIe and LPDDR5 on a system bus | Public (DEEPX block diagram) | [3] |
+| Memory interface of four x16 channels, LPDDR4X up to 4,266 Mbps or LPDDR5 up to 6,400 Mbps | Public (DEEPX) | [3] |
+| DEEPX's 2023 DX-M1 design: dual Arm Cortex-A with L2 cache, dual Cortex-M7, an NPU of 12K MACs with local memory and DMA, ISP, USB 2.0 OTG, PCIe Gen3 and an LPDDR4/5 combo controller | Public (DEEPX, Embedded Vision Summit 2023) | [7] |
+| Which CPU cores the production DX-M1 carries | Not confirmed; the 2025 brief shows one unnamed CPU block | [3] |
+| Exact 5 nm process variant | Not stated in any source we read | - |
+| SiFive or SEMIFIVE IP or design services in the DX-M1 | None found in English and Korean searches on 2026-12-18 | - |
+| DX-H1 on Samsung 5 nm, DX-V1 on Samsung 28 nm, DX-V3 on TSMC 12 nm | Reported by ZDNet Korea (2024-10-02) | [4] |
+
+What our own work on the module adds:
+
+- DEEPX's public driver runs the PCIe copy engine with an adapted Linux `dw-edma` (DesignWare eDMA) core, so the PCIe controller is most likely Synopsys DesignWare (inferred; DEEPX does not name the IP).
+- The NPU cores consume 960-byte command records written to device DRAM, not a CPU instruction stream ([command stream](#the-command-stream)). Firmware answers `IDENTIFY`, schedules requests on the three cores and posts completions; we have not analyzed the firmware, so the processor that runs it is not identified.
 
 ## Inside an NPU core
 
 | Item | Value |
 | --- | --- |
 | Processing elements | 2 per core, PE0 and PE1; every linear and convolution command carries one 85-word block per PE |
-| MACs | about 4096 per core (inferred: `rmap_info` stores `mac: 4096` for the target `M1A_4K`, and 3 cores x 4096 MACs x 2 ops x 1 GHz is 24.6 TOPS) |
+| MACs | about 4096 per core (inferred: `rmap_info` stores `mac: 4096` for the target `M1A_4K`, DEEPX's 2023 design shows 12K MACs for the NPU, and 3 cores x 4096 MACs x 2 ops x 1 GHz is 24.6 TOPS) |
 | Lanes | 64 output channels per weight row |
-| Data SRAM used by compiled graphs | 18 banks of 128 KiB (2.25 MiB) per core (per core inferred), 64-byte address units; physical size unknown |
+| Data SRAM used by compiled graphs | 18 banks of 128 KiB (2.25 MiB) per core (per core inferred), 64-byte address units. DEEPX's 2023 compiler talk lists 8.25 MB of SRAM for DX-M1 and uses an "M1-4K, 2.25 MB" baseline; physical size per core unknown |
 | Scale and bias memory | 4096 entries, 2048 per PE |
 | Activation tables | 15 breakpoints, 16 slopes and 16 intercepts carried in the command |
 
@@ -74,9 +98,9 @@ Projection graphs fed per-token absmax inputs on `[-1, 1]`, as in released DX-CO
 | Item | Value |
 | --- | --- |
 | Addressing | 32-bit offsets from a DRAM base reported by `IDENTIFY`, for commands, weights and activations alike |
-| Read ceiling | about 43 GB per second, shared by the three cores |
-| Bus width and data rate | unknown; at least 64 bits (inferred: 32-bit LPDDR5 peaks at 25.6 GB per second at 6400 MT/s). `IDENTIFY` returns `ddr_type` and `ddr_freq` |
-| Copy engine | Synopsys DesignWare PCIe eDMA (HDMA-compatible), 4 read and 4 write channels, linked-list descriptors in BAR0 |
+| Read ceiling | about 43 GB per second, shared by the three cores, about 96% of the module's 44.8 GB per second LPDDR5 peak (our calculation) |
+| Bus width and data rate | 64 bits as four x16 channels, LPDDR5 up to 6,400 Mbps on the chip (DEEPX brief); the 4 GB M.2 module runs 5,600 MT/s (DEEPX [8]) with two LPDDR5 packages wired as four x16 channels ([10]), so its peak is 44.8 GB per second by our calculation. `IDENTIFY` returns `ddr_type` and `ddr_freq` |
+| Copy engine | Programmed by DEEPX's driver through an adapted Linux DesignWare eDMA core in HDMA-compatible mode (the hardware IP supplier is inferred, not stated), 4 read and 4 write channels, linked-list descriptors in BAR0 |
 | Message RAM | 64 KiB in BAR3 for the request and response handshake (3 response queues) and the `IDENTIFY` mailbox |
 | Host to device | 3.1 GB per second |
 | Device to host | 3.1 to 3.3 GB per second |
@@ -91,10 +115,10 @@ The module runs DEEPX firmware (2.7.6 for every figure here). The host writes gr
 - answers `IDENTIFY` with the device type and variant, DRAM base and size, DMA channel count, firmware version, board type, and DDR type and frequency;
 - serves three request queues, one picked by the scheduling bound option, and acknowledges an enqueue only after a queue-lock handshake (firmware 2.7.6);
 - schedules requests onto the cores and posts a 40-byte completion (request id, `inf_time` in microseconds, status, process id, response channel, DDR counters) on one of three response channels it chooses, so completions can arrive out of submission order;
-- spends about 36 µs per call between the queue release and the reply that `inf_time` does not count, independent of graph size;
+- spends about 36 µs per call between the queue release and the reply that `inf_time` does not count, independent of graph size (DEEPX's release notes say `inf_time` counts NPU plus "PPCPU" time since firmware 2.5.0);
 - reboots on `DXRT_CMD_RECOVERY` (command 25), after which the first `IDENTIFY` can return an incomplete record.
 
-Where the firmware is stored, which processor runs it and how it boots are not known.
+DEEPX's block diagram shows one CPU block next to the three NPU blocks without naming the core. DEEPX's firmware 2.0.0 notes give the boot chain as ROM, secure loader, boot loader, then FreeRTOS, and describe a CPU reset that disables the D-cache and issues an ISB (Instruction Synchronization Barrier), an Arm instruction, which fits an Arm CPU running the firmware (inferred). Where the firmware is stored is not known.
 
 ## What a DXNN v9 file holds
 
@@ -226,12 +250,12 @@ Earlier forms sat near the DRAM ceiling and gained FPS almost in proportion to t
 
 ## Open questions
 
-1. LPDDR5 bus width and data rate on the M.2 module, and why the ceiling sits near 43 GB per second.
+1. Whether `IDENTIFY` reports 5,600 MT/s on every module, as DEEPX lists for the 4 GB M.2 module.
 2. The MAC array geometry of a PE, and whether the one-pixel limit comes from the array or the SRAM weight path.
-3. Physical SRAM per core beyond the 18 banks compiled graphs use, and the accumulator width.
+3. Physical SRAM per core beyond the 18 banks compiled graphs use (DEEPX's 2023 figure is 8.25 MB per chip), and the accumulator width.
 4. What limits W2 on three cores.
 5. Whether a response channel identifies the core, and how region base addresses are applied.
-6. The firmware's processor, storage and boot path.
+6. Which Arm core runs the firmware, if any (the 2023 design had Cortex-A and Cortex-M7 pairs), and where the firmware is stored.
 7. Whether the argmax and post-processing units can serve an LLM head, which would remove logit readback.
 8. The meaning of a weight-width field of 0 or above 4, and different widths in the two PEs of one command.
 9. The cause of the 32768-channel conversion failure.
@@ -243,9 +267,24 @@ Independent community project; not affiliated with, endorsed by, or sponsored by
 
 ## References
 
+Numbered sources for the lineage section (all read 2026-12-18):
+
+1. DEEPX, "DEEPX Signs 2nm Process Agreement with Samsung Foundry to Develop World's First On-Device Generative AI Chip 'DX-M2'", 2025-08-20: https://markets.financialcontent.com/wral/article/gnwcq-2025-8-20-deepx-signs-2nm-process-agreement-with-samsung-foundry-to-develop-worlds-first-on-device-generative-ai-chip-dx-m2
+2. HelloT, DX-M1 mass-production contract with Gaonchips, 2024-08-08: https://www.hellot.net/mobile/article.html?no=92404
+3. DEEPX, DX-M1 AI Accelerator Brief-D25-V1 (block diagram and specifications), 2025-09: https://d3cq9fuihrmma1.cloudfront.net/wp-content/uploads/2025/09/17172147/2025-0917-DEEPX-DX-M1-Chip-AI-Accelerator-E-Brochure-1.pdf
+4. ZDNet Korea, 2024-10-02: https://zdnet.co.kr/view/?no=20241002152042
+5. DEEPX, export award announcement, 2026-12-04: https://newsroom.deepx.ai/news/deepx-wins-export-tower-award
+6. Rambus, "DEEPX, Rambus and Samsung Foundry Collaborate to Enable Efficient Edge Inferencing Applications", 2026-02-10: https://www.rambus.com/blogs/deepx-rambus-and-samsung-foundry-collaborate-to-enable-efficient-edge-inferencing-applications/
+7. DEEPX at Embedded Vision Summit 2023: L. Kim, slide 19 (DX-M1 block diagram): https://www.edge-ai-vision.com/wp-content/uploads/2023/06/E1W04_Kim_DEEPX_2023.pdf; H. Kim, slides 8 and 9 (SRAM sizes): https://www.edge-ai-vision.com/wp-content/uploads/2023/06/E2W06_Kim_DEEPX_2023.pdf
+8. DEEPX community FAQ, DX-M1 and DX-M1M, 2026-11-09 (module memory "4 GB LPDDR5 (5600 MT/s)"): https://community.deepx.ai/t/whats-the-difference-between-dx-m1-and-dx-m1m/52
+9. DEEPX firmware release notes, v2.0.0 (2025-03-24) and v2.5.0 (2026-01-02): https://github.com/DEEPX-AI/dx_fw/blob/6058f8f03e386ee7744471dd2860bab0fcace610/RELEASE_NOTES.md
+10. DEEPX, DX-M1 M.2 LPDDR5x2 brief (module block diagram, "DQ 16bit x 2" per package), 2025-09: https://d3cq9fuihrmma1.cloudfront.net/wp-content/uploads/2025/09/17172223/2025-0917-DEEPX-DX-M1-M.2-LPDDR5x2-AI-Accelerator-E-Brochure.pdf
+
+Other references:
+
+
 - DEEPX DX-M1 product page: https://deepx.ai/products/dx-m1/
 - DigiKey DX-M1 M.2 module listing: https://www.digikey.com/en/product-highlight/d/deepx/dx-m1-m2-ai-acceleration-module
-- SamMobile, DX-M1 on Samsung Foundry 5 nm (2024-08-12): https://sammobile.com/news/samsung-foundry-5nm-ai-chips-deepx
 - DEEPX Linux driver v2.7.0, request, completion and scheduling records: https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/blob/v2.7.0/modules/include/dxrt_drv.h
 - DEEPX Linux driver v2.7.0, DX-V3 debug registers: https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/blob/v2.7.0/modules/include/npu_reg_debug_DX_V3.h
 - DEEPX Linux driver v2.7.0, eDMA and BAR layout: https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/blob/v2.7.0/modules/pci_deepx/dw-edma-pcie.c
