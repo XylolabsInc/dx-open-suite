@@ -8,62 +8,36 @@ tags:
 - npu
 ---
 
-# dx-packed-linear
+<div align="center">
+  <picture>
+    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg">
+    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
+  </picture>
+  <h1>packed-linear-DEEPX</h1>
+</div>
 
-Packed linear projection (`y = x @ W^T + b`) compiled to DXNN v9 for DEEPX DX-M1 NPUs, from
-[dx-open-suite](https://github.com/XylolabsInc/dx-open-suite). Compiles float weights directly
-through a built-in pure-Python ONNX `Gemm` serializer (`dxcc compile`), packs 6-, 4-, or 2-bit
-tiles (`dxcc pack --compact-prefetch`), runs `dxcc validate`, and executes on `/dev/dxrt0` or via
-host INT8/FP24 simulation (`dxcc sim`).
-
-## Requirements
-
-- Linux x86_64 or arm64, Python 3.10+, `torch`, and `numpy` (no `onnx` package required).
-- `dxcc` on `PATH` (or `DXCC_BIN`), installed via `dx-open-suite/scripts/install.sh`.
-- Optional: a DEEPX DX-M1 card (`/dev/dxrt0`) with `dx_open` or `dx_open_rt`. Without hardware,
-  execution falls back to `dxcc sim`.
-- Packed 6-, 4-, and 2-bit weights require `out_features` divisible by 64 and aligned `in_features`
-  (multiples of 64).
+Compile and run a linear projection for DEEPX DX-M1. The package uses [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/92b458d) to write DXNN v9 with INT8 or packed 6-, 4-, or 2-bit weights.
 
 ## Usage
-
-```sh
-pip install kernels torch numpy
-```
 
 ```python
 import torch
 from kernels import get_kernel
 
-dx_linear = get_kernel("{{ repo_id }}", version={{ version }}, backend="cpu", trust_remote_code=["{{ repo_id }}"])
-w = dx_linear.prepare_weight(torch.randn(256, 256) * 0.05, bits=6, quant="mse")
-y = dx_linear.linear(torch.randn(4, 256) * 0.25, w)  # [4, 256] float32
-w.deallocate()
+repo = "{{ repo_id }}"
+op = get_kernel(repo, version={{ version }}, backend="cpu", trust_remote_code=[repo])
+with op.prepare_weight(torch.randn(256, 256) * 0.05, bits=6, quant="mse") as weight:
+    y = op.linear(torch.randn(4, 256) * 0.25, weight, backend="sim")
 ```
 
-The Hub does not mark Xylolabs as a trusted kernel publisher, so `kernels` 0.19 and later load this
-kernel only when `trust_remote_code` names it, as above.
+`prepare_weight` takes float weights in `[out, in]` order, an optional bias, and optional calibration samples. For packed widths, use a multiple of 64 for both dimensions. `linear` returns float32 and accepts leading batch dimensions. Use `inspect` to read the packed sizes and `reference` for the float64 result.
 
-## API
-
-| Function | Inputs | Output | Purpose |
-|---|---|---|---|
-| `prepare_weight(weight, bias=None, *, bits=8, quant="mse", calib=None, act="minmax", compact_prefetch=True)` | `weight` `[out, in]`, optional `bias` `[out]`, `bits` in `8, 6, 4, 2`, `quant` in `minmax`, `mse`, `gptq`, `gptq-mse` | `PackedLinear` | Compile and pack a linear layer to DXNN v9 and run `dxcc validate` |
-| `linear(x, weight, *, backend="auto", device="/dev/dxrt0")` | `x` `[..., in]`, `PackedLinear`, `backend` in `auto`, `device`, `sim` | float32 `[..., out]` | Run `y = x @ W^T + b` on DX-M1 or `dxcc sim` |
-| `reference(x, weight)` | `x` `[..., in]`, `PackedLinear` | float64 `[..., out]` | Float64 reference of `y = x @ W^T + b` |
-| `build_gemm_onnx(weight, bias=None)` | `weight` `[out, in]`, optional `bias` `[out]` | `bytes` | Pure-Python ONNX `Gemm` (`transB=1`) serializer |
-| `validate(target)` | `PackedLinear` or `.dxnn` path | `bool` | Run `dxcc validate` on the compiled DXNN v9 graph |
-| `inspect(target)` | `PackedLinear` or `.dxnn` path | `dict` | Read sections, weight bytes, command count, and checksum status |
-| `has_device(device="/dev/dxrt0")` | device node path | `bool` | Detect a usable DX-M1 device node and runtime |
-
-## Supported dtypes
-
-- Weights: signed INT8 or packed 6-, 4-, and 2-bit tiles with FP24 per-channel scales and biases.
-- Inputs and outputs: float32; internal accumulation in INT32 with FP24 output scaling.
+Install `torch` and `numpy` alongside `kernels`. Put `dxcc` on `PATH` or set `DXCC_BIN`. Use `backend="device"` on a Linux host with `/dev/dxrt0` and `dx_open` or `dx_open_rt` installed.
 
 ## License
 
-Apache License 2.0 (`LICENSE.txt`, `NOTICE.txt`).
+Apache License 2.0. See `LICENSE.txt` and `NOTICE.txt` in the build.
 
 ## Trademarks
 

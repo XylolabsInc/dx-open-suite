@@ -11,7 +11,7 @@
 """dx-cnn-fused: compile an ONNX CNN to SRAM-resident INT8 DXNN v9, validate, and run on DX-M1 or host.
 
   python example.py
-  LOCAL_KERNELS=Xylolabs/dx-cnn-fused=build python example.py
+  LOCAL_KERNELS=Xylolabs/cnn-fused-DEEPX=build python example.py
 """
 
 import tempfile
@@ -21,7 +21,7 @@ import numpy as np
 import torch
 from kernels import get_kernel
 
-REPO = "Xylolabs/dx-cnn-fused"
+REPO = "Xylolabs/cnn-fused-DEEPX"
 dx_cnn = get_kernel(REPO, version=1, backend="cpu", trust_remote_code=[REPO])
 
 

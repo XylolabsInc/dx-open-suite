@@ -100,14 +100,15 @@ make bench-test
 
 ## Kernel Hub packages
 
-Python `torch` wrappers for `dxcc` and DX-M1 execution live under [`hub/`](hub/README.md) and publish to the Hugging Face Kernel Hub:
+PyTorch wrappers for DX-M1 programs and host SIMD kernels live under [`hub/`](hub/README.md) and publish to the Hugging Face Kernel Hub:
 
 | Package | Kernel Hub | Role |
 | --- | --- | --- |
-| [`hub/dx-packed-linear/`](hub/dx-packed-linear/CARD.md) | [Xylolabs/dx-packed-linear](https://huggingface.co/kernels/Xylolabs/dx-packed-linear) | Packed 8/6/4/2-bit linear projection (`dxcc compile` + `dxcc pack`, built-in ONNX `Gemm` emitter, `dxcc sim`) |
-| [`hub/dx-fused-ffn/`](hub/dx-fused-ffn/CARD.md) | [Xylolabs/dx-fused-ffn](https://huggingface.co/kernels/Xylolabs/dx-fused-ffn) | Fused two-plane SwiGLU FFN (`dxcc ffn2`, `--device-split` and `--prefill-seq`, 8/6/4/2-bit) |
-| [`hub/dx-shortconv/`](hub/dx-shortconv/CARD.md) | [Xylolabs/dx-shortconv](https://huggingface.co/kernels/Xylolabs/dx-shortconv) | Fused LFM3 ShortConv operator (`dxcc sconv`, 8/6/4/2-bit) |
-| [`hub/dx-cnn-fused/`](hub/dx-cnn-fused/CARD.md) | [Xylolabs/dx-cnn-fused](https://huggingface.co/kernels/Xylolabs/dx-cnn-fused) | SRAM-resident INT8 CNN compiler and runner (`dxcc cnn`, `--rgb`, `--resident`, `--emulate`) |
+| [`hub/dx-packed-linear/`](hub/dx-packed-linear/CARD.md) | [Xylolabs/packed-linear-DEEPX](https://huggingface.co/kernels/Xylolabs/packed-linear-DEEPX) | Packed 8/6/4/2-bit linear projection (`dxcc compile` + `dxcc pack`, built-in ONNX `Gemm` emitter, `dxcc sim`) |
+| [`hub/dx-fused-ffn/`](hub/dx-fused-ffn/CARD.md) | [Xylolabs/fused-ffn-DEEPX](https://huggingface.co/kernels/Xylolabs/fused-ffn-DEEPX) | Fused two-plane SwiGLU FFN (`dxcc ffn2`, `--device-split` and `--prefill-seq`, 8/6/4/2-bit) |
+| [`hub/dx-shortconv/`](hub/dx-shortconv/CARD.md) | [Xylolabs/shortconv-DEEPX](https://huggingface.co/kernels/Xylolabs/shortconv-DEEPX) | Fused LFM3 ShortConv operator (`dxcc sconv`, 8/6/4/2-bit) |
+| [`hub/dx-cnn-fused/`](hub/dx-cnn-fused/CARD.md) | [Xylolabs/cnn-fused-DEEPX](https://huggingface.co/kernels/Xylolabs/cnn-fused-DEEPX) | SRAM-resident INT8 CNN compiler and runner (`dxcc cnn`, `--rgb`, `--resident`, `--emulate`) |
+| [`hub/dx-host-simd/`](hub/dx-host-simd/CARD.md) | [Xylolabs/host-simd-DEEPX](https://huggingface.co/kernels/Xylolabs/host-simd-DEEPX) | Native CPU math, fixed-grid input quantization, and packed weight rows |
 
 ## License
 

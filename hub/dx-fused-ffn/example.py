@@ -11,13 +11,13 @@
 """dx-fused-ffn: compile, validate, and run a fused two-plane SwiGLU FFN on DX-M1 or host simulator.
 
   python example.py
-  LOCAL_KERNELS=Xylolabs/dx-fused-ffn=build python example.py
+  LOCAL_KERNELS=Xylolabs/fused-ffn-DEEPX=build python example.py
 """
 
 import torch
 from kernels import get_kernel
 
-REPO = "Xylolabs/dx-fused-ffn"
+REPO = "Xylolabs/fused-ffn-DEEPX"
 dx_ffn = get_kernel(REPO, version=1, backend="cpu", trust_remote_code=[REPO])
 
 g = torch.Generator().manual_seed(0)

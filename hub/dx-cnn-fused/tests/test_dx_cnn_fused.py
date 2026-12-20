@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
-"""Tests for Xylolabs/dx-cnn-fused loaded via kernels.get_kernel."""
+"""Tests for Xylolabs/cnn-fused-DEEPX loaded via kernels.get_kernel."""
 
 from pathlib import Path
 
@@ -9,7 +9,7 @@ import numpy as np
 import pytest
 import torch
 
-REPO = "Xylolabs/dx-cnn-fused"
+REPO = "Xylolabs/cnn-fused-DEEPX"
 dx_cnn = kernels.get_kernel(REPO, version=1, backend="cpu", trust_remote_code=[REPO])
 
 

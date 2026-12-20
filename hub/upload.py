@@ -17,6 +17,7 @@ import os
 import shutil
 import subprocess
 import sys
+import tomllib
 from pathlib import Path
 
 sys.dont_write_bytecode = True
@@ -27,6 +28,7 @@ ROOT = Path(__file__).resolve().parents[1]
 HUB = ROOT / "hub"
 PROJECTS = (
     "dx-packed-linear",
+    "dx-host-simd",
     "dx-fused-ffn",
     "dx-shortconv",
     "dx-cnn-fused",
@@ -168,12 +170,18 @@ def _sha256_b64(path: Path) -> str:
     return base64.b64encode(hashlib.sha256(path.read_bytes()).digest()).decode("ascii")
 
 
+def project_repo_id(name: str, org: str) -> str:
+    with (HUB / name / "build.toml").open("rb") as f:
+        repo_id = tomllib.load(f)["general"]["hub"]["repo-id"]
+    return f"{org}/{repo_id.split('/', 1)[1]}"
+
+
 def build_project(name: str, out_root: Path, commit: str, org: str = "Xylolabs") -> Path:
     if name not in PROJECTS:
         raise ValueError(f"Unknown project {name!r}; expected one of {PROJECTS}")
     module = name.replace("-", "_")
     short = commit[:7]
-    repo_id = f"{org}/{name}"
+    repo_id = project_repo_id(name, org)
     mod_id = f"_{module}_cpu_{short}"
     src_hub = HUB / name
     src_pkg = src_hub / "torch-ext" / module
@@ -215,14 +223,6 @@ def build_project(name: str, out_root: Path, commit: str, org: str = "Xylolabs")
         "kernel-depends": [],
         "backend": {"type": "cpu"},
         "digest": {"algorithm": "sha256", "files": files_digest},
-        "provenance": {
-            "kernel-builder": {
-                "version": "0.20.0-dev0",
-                "commit": "95535fdd47c0fcf0e47a043710864c90ec12d751",
-                "dirty": False,
-            },
-            "kernel": {"commit": commit, "dirty": False},
-        },
     }
     (variant / "metadata.json").write_text(json.dumps(meta, indent=2) + "\n", encoding="utf-8")
 
@@ -231,6 +231,11 @@ def build_project(name: str, out_root: Path, commit: str, org: str = "Xylolabs")
         card.replace("{{ repo_id }}", repo_id).replace("{{ version }}", "1"), encoding="utf-8"
     )
     (dst / ".gitattributes").write_text(GITATTRIBUTES, encoding="utf-8")
+
+    assets = dst / "assets"
+    assets.mkdir()
+    for filename in ("xylolabs-lockup.svg", "xylolabs-lockup-dark.svg"):
+        shutil.copyfile(ROOT / "assets" / filename, assets / filename)
     prune_bytecode(dst)
     assert_no_bytecode(dst)
     try:
@@ -249,7 +254,7 @@ def upload_project(name: str, staged: Path, commit: str, org: str = "Xylolabs", 
 
     prune_bytecode(staged)
     assert_no_bytecode(staged)
-    repo_id = f"{org}/{name}"
+    repo_id = project_repo_id(name, org)
     short = commit[:7]
     api = HfApi(token=token)
     api.create_repo(repo_id=repo_id, repo_type="kernel", private=False, exist_ok=True)
@@ -258,6 +263,7 @@ def upload_project(name: str, staged: Path, commit: str, org: str = "Xylolabs", 
     if main_stage.exists():
         shutil.rmtree(main_stage)
     main_stage.mkdir(parents=True)
+    shutil.copytree(staged / "assets", main_stage / "assets")
     (main_stage / "README.md").write_bytes((staged / "README.md").read_bytes())
     (main_stage / ".gitattributes").write_bytes((staged / ".gitattributes").read_bytes())
 
@@ -309,9 +315,9 @@ def main(argv: list[str] | None = None) -> int:
         staged = build_project(name, out_root, commit, org=args.org)
         if args.publish and not args.dry_run:
             res = upload_project(name, staged, commit, org=args.org)
-            print(f"published {args.org}/{name}: main={res['main']} v1={res['v1']}")
+            print(f"published {project_repo_id(name, args.org)}: main={res['main']} v1={res['v1']}")
         else:
-            print(f"staged {args.org}/{name} -> {staged} (0 bytecode files)")
+            print(f"staged {project_repo_id(name, args.org)} -> {staged} (0 bytecode files)")
     return 0
 
 

@@ -1,6 +1,6 @@
 # SPDX-License-Identifier: Apache-2.0
 # Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
-"""Tests for Xylolabs/dx-shortconv loaded via kernels.get_kernel."""
+"""Tests for Xylolabs/shortconv-DEEPX loaded via kernels.get_kernel."""
 
 from pathlib import Path
 
@@ -8,7 +8,7 @@ import kernels
 import pytest
 import torch
 
-REPO = "Xylolabs/dx-shortconv"
+REPO = "Xylolabs/shortconv-DEEPX"
 dx_sconv = kernels.get_kernel(REPO, version=1, backend="cpu", trust_remote_code=[REPO])
 
 

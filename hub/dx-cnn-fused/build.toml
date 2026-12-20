@@ -7,7 +7,7 @@ backends = ["cpu"]
 upstream = "https://github.com/XylolabsInc/dx-open-suite"
 
 [general.hub]
-repo-id = "Xylolabs/dx-cnn-fused"
+repo-id = "Xylolabs/cnn-fused-DEEPX"
 
 [torch-noarch]
 pyext = ["py", "pyi", "txt"]

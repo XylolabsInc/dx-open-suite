@@ -11,13 +11,13 @@
 """dx-shortconv: compile, validate, and run a fused LFM3 ShortConv operator on DX-M1 or host simulator.
 
   python example.py
-  LOCAL_KERNELS=Xylolabs/dx-shortconv=build python example.py
+  LOCAL_KERNELS=Xylolabs/shortconv-DEEPX=build python example.py
 """
 
 import torch
 from kernels import get_kernel
 
-REPO = "Xylolabs/dx-shortconv"
+REPO = "Xylolabs/shortconv-DEEPX"
 dx_sconv = get_kernel(REPO, version=1, backend="cpu", trust_remote_code=[REPO])
 
 g = torch.Generator().manual_seed(0)

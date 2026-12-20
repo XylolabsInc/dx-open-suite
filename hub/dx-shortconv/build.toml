@@ -7,7 +7,7 @@ backends = ["cpu"]
 upstream = "https://github.com/XylolabsInc/dx-open-suite"
 
 [general.hub]
-repo-id = "Xylolabs/dx-shortconv"
+repo-id = "Xylolabs/shortconv-DEEPX"
 
 [torch-noarch]
 pyext = ["py", "pyi", "txt"]

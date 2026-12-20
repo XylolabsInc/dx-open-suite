@@ -11,13 +11,13 @@
 """dx-packed-linear: compile, pack (6-bit), validate, and run y = x @ W^T + b on DX-M1 or `dxcc sim`.
 
   python example.py
-  LOCAL_KERNELS=Xylolabs/dx-packed-linear=build python example.py
+  LOCAL_KERNELS=Xylolabs/packed-linear-DEEPX=build python example.py
 """
 
 import torch
 from kernels import get_kernel
 
-REPO = "Xylolabs/dx-packed-linear"
+REPO = "Xylolabs/packed-linear-DEEPX"
 dx_linear = get_kernel(REPO, version=1, backend="cpu", trust_remote_code=[REPO])
 
 g = torch.Generator().manual_seed(0)
