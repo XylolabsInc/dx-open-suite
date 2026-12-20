@@ -10,6 +10,13 @@
 
 <h1 align="center">dx-open-suite</h1>
 
+<p align="center">
+  <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="Apache-2.0 license"></a>
+  <img src="https://img.shields.io/badge/language-Makefile-007ec6" alt="Language Makefile">
+  <a href="https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5"><img src="https://img.shields.io/badge/Hugging%20Face-collection-ffbf00" alt="Hugging Face collection"></a>
+  <a href="https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
+</p>
+
 The suite pins the Linux driver, Rust runtime, and DXNN compiler for DEEPX DX-M1. In a [checkout with submodules](#quick-start), run the driver-independent tests.
 
 ```sh
