@@ -29,7 +29,7 @@ NO_REFERENCE=0
 MODEL=""
 VISION_NAME=""
 INPUTS=""
-OFFICIAL_BACKEND="dxrun"
+OFFICIAL_BACKEND="python"
 PACK=""
 GRAPHS=""
 PREFILL_DIR=""
@@ -61,14 +61,14 @@ Options:
   --max-end-temp C            Max end-of-run temperature (default: 85)
   --min-clock-mhz MHZ         Minimum NPU clock in MHz (default: 1000)
   --max-abs-diff-tol FLOAT    Maximum allowed abs diff for parity (default: 0.0)
-  --official-version VER      Stock DX-RT version label for reports (for example 3.5.1)
+  --official-version VER      Vision DX-RT version (default: 3.5.0), also labels the LLM report
   --no-reference              Skip the bench/reference/*.csv sections in reports
 
 Vision options:
   --model PATH                Path to .dxnn model
   --vision-name LABEL         Model label for the vision report (default: model file stem)
   --inputs DIR                Directory with <tensor>_<frame>.bin files
-  --official-backend BACKEND  dxrun or python (default: dxrun)
+  --official-backend BACKEND  python or dxrun (default: python)
   --loops N                   dx_open_rt benchmark loops (default: 100)
   --seconds N                 dxrun window duration in seconds (default: 5)
   --frames N                  Frames captured for parity diff (default: 1)

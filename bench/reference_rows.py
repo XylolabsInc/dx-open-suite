@@ -92,11 +92,17 @@ def render_llm(matches: list[dict[str, str]], measured_ours_tok_s: float | None)
 
 def describe(matches: list[dict[str, str]], value_field: str, unit: str) -> list[str]:
     """One line per matched row for --dry-run output."""
-    return [
-        f"[reference] {row['basis']} {row['model']}: ours {_cell(row[value_field])} {unit}, "
-        f"speedup {_cell(row['speedup'])}x ({row['date']})"
-        for row in matches
-    ]
+    vendor_field = value_field.replace("ours_", "vendor_", 1)
+    lines = []
+    for row in matches:
+        measurements = f"ours {_cell(row[value_field])} {unit}"
+        if row.get(vendor_field):
+            measurements += f", vendor {row[vendor_field]} {unit}"
+        lines.append(
+            f"[reference] {row['basis']} {row['model']}: {measurements}, "
+            f"speedup {_cell(row['speedup'])}x ({row['date']})"
+        )
+    return lines
 
 
 def reference_section(

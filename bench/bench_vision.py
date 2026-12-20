@@ -18,7 +18,6 @@ import shutil
 import statistics
 import subprocess
 import sys
-import time
 from typing import Any
 
 try:
@@ -26,6 +25,8 @@ try:
 except ImportError:
     import reference_rows
 
+
+DX_RT_VERSION = "3.5.0"
 
 CSV_FIELDS = [
     "model",
@@ -126,11 +127,11 @@ def parse_dx_open_rt_bench(stdout: str) -> dict[str, float]:
     """Parse stdout from dx_open_rt --bench."""
     match = re.search(
         r"warmup=(\d+)\s+loops=(\d+)\s+mean_ms=([0-9.eE+-]+)\s+"
-        r"fps=([0-9.eE+-]+)\s+device_ms=([0-9.eE+-]+)",
+        r"fps=([0-9.eE+-]+)\s+device_ms=([0-9.eE+-]+|nan)",
         stdout,
     )
     if not match:
-        raise ValueError(f"could not parse dx_open_rt bench output: {stdout.strip()!r}")
+        raise ValueError(f"could not parse synchronous benchmark output: {stdout.strip()!r}")
     return {
         "warmup": float(match.group(1)),
         "loops": float(match.group(2)),
@@ -299,61 +300,24 @@ def build_dxrun_cmd(binary: str, model: Path, seconds: int) -> list[str]:
     return [binary, "-m", str(model), "-t", str(seconds), "-b"]
 
 
-def run_official_python_dx_engine(
-    model: Path,
-    inputs: Path,
-    outputs: Path | None,
-    frames: int,
-    loops: int,
-    warmup: int = 10,
-) -> dict[str, float]:
-    """Run stock DX-RT via Python dx_engine on identical input tensors and dump outputs."""
-    import numpy as np  # type: ignore[import-not-found]
-    from dx_engine import InferenceEngine  # type: ignore[import-not-found]
-
-    engine = InferenceEngine(str(model))
-    in_infos = engine.get_input_tensors_info()
-    out_infos = engine.get_output_tensors_info()
-
-    def load_frame(frame_idx: int) -> list[Any]:
-        tensors = []
-        for info in in_infos:
-            name = info["name"] if isinstance(info, dict) else getattr(info, "name")
-            shape = info["shape"] if isinstance(info, dict) else getattr(info, "shape")
-            dtype_name = str(info.get("dtype", "uint8") if isinstance(info, dict) else getattr(info, "dtype", "uint8")).lower()
-            np_dtype = np.float32 if "float" in dtype_name or "f32" in dtype_name else np.uint8
-            raw = (inputs / f"{name}_{frame_idx}.bin").read_bytes()
-            arr = np.frombuffer(raw, dtype=np_dtype).reshape(tuple(shape))
-            tensors.append(arr)
-        return tensors
-
-    frame0 = load_frame(0)
-    for _ in range(warmup):
-        engine.run(frame0)
-
-    t0 = time.perf_counter()
-    for _ in range(loops):
-        engine.run(frame0)
-    elapsed_ms = (time.perf_counter() - t0) * 1000.0
-
+def build_vision_command(
+    args: argparse.Namespace, side: str, model: Path, inputs: Path, outputs: Path | None
+) -> tuple[str, list[str]]:
+    if side == "ours":
+        return "dx_open_rt", build_dx_open_rt_cmd(
+            args.dx_open_rt, model, inputs, args.loops, outputs,
+            args.frames, args.submission, args.spin_us,
+        )
+    if args.official_backend == "dxrun":
+        return "dxrun", build_dxrun_cmd(args.dxrun, model, args.seconds)
+    cmd = [
+        sys.executable, str(Path(__file__).resolve().with_name("dx_engine_bench.py")),
+        "--model", str(model), "--inputs", str(inputs),
+        "--loops", str(args.loops), "--official-version", args.official_version,
+    ]
     if outputs is not None:
-        outputs.mkdir(parents=True, exist_ok=True)
-        for frame_idx in range(frames):
-            result = engine.run(load_frame(frame_idx))
-            for idx, tensor in enumerate(result):
-                if idx < len(out_infos):
-                    info = out_infos[idx]
-                    out_name = info["name"] if isinstance(info, dict) else getattr(info, "name")
-                else:
-                    out_name = f"output{idx}"
-                np.asarray(tensor, dtype="<f4").tofile(outputs / f"{out_name}_{frame_idx}.bin")
-
-    mean_ms = elapsed_ms / loops
-    return {
-        "mean_ms": mean_ms,
-        "fps": 1000.0 / mean_ms,
-        "device_ms": float("nan"),
-    }
+        cmd.extend(["--outputs", str(outputs), "--frames", str(args.frames)])
+    return "dx_engine", cmd
 
 
 def write_mock_outputs(target_dir: Path, frames: int, elements: int = 1000) -> None:
@@ -371,10 +335,12 @@ def render_markdown(
     official_version: str = "",
 ) -> str:
     lines = ["# Vision comparison report", ""]
-    if official_version:
+    if any(row["backend"].endswith("(mock)") for row in rows):
+        lines.extend(["Synthetic measurements from `--mock`.", ""])
+    elif official_version:
         lines.extend([f"Official stack: DX-RT {official_version}", ""])
     lines += [
-        "| Model | Stack | Valid rounds | Median FPS | Median latency (ms) | Device (ms) | Temp range (C) |",
+        "| Model | Stack | Valid rounds | Median FPS | Median ms/frame | Device (ms) | Temp range (C) |",
         "| --- | --- | ---: | ---: | ---: | ---: | --- |",
     ]
     by_stack: dict[tuple[str, str], list[dict[str, Any]]] = {}
@@ -409,7 +375,9 @@ def render_markdown(
         off_fps = medians.get((model_name, "official"))
         if ours_fps and off_fps and off_fps > 0:
             ratios.append((model_name, ours_fps / off_fps))
-    if ratios:
+    if any(row["backend"] == "dxrun" for row in rows):
+        lines.extend(["", "The dxrun result is asynchronous throughput. Its ms/frame is the reciprocal of FPS."])
+    elif ratios:
         lines.extend(["", "## Speedup (ours / official)", ""])
         for model_name, ratio in ratios:
             lines.append(f"- `{model_name}`: `{ratio:.3f}x`")
@@ -445,12 +413,15 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--name", help="Model label for reports (defaults to model stem)")
     parser.add_argument("--output-dir", type=Path, required=True, help="Directory for CSV, JSON, Markdown, and tensor dumps")
     parser.add_argument("--stack", choices=("both", "ours", "official"), default="both")
-    parser.add_argument("--official-backend", choices=("dxrun", "python"), default="dxrun")
+    parser.add_argument("--official-backend", choices=("dxrun", "python"), default="python")
     parser.add_argument("--official-outputs", type=Path, help="Existing stock DX-RT output .bin directory for parity comparison")
     parser.add_argument("--dx-open-rt", default="dx_open_rt")
     parser.add_argument("--dxrun", default="dxrun")
     parser.add_argument("--dxcli", default=None, help="Thermal status binary (defaults to dxcli / dxrt-cli)")
-    parser.add_argument("--official-version", default="", help="Stock DX-RT version label for reports (for example 3.5.1)")
+    parser.add_argument(
+        "--official-version", default=DX_RT_VERSION,
+        help=f"Expected DX-RT version (default: {DX_RT_VERSION})",
+    )
     parser.add_argument(
         "--reference",
         type=Path,
@@ -489,12 +460,14 @@ def main(argv: list[str] | None = None) -> int:
         if args.model is None or not args.model.is_file():
             print("bench_vision: --model must point to an existing .dxnn file", file=sys.stderr)
             return 2
-        if args.stack in ("both", "ours") and (args.inputs is None or not args.inputs.is_dir()):
+        uses_inputs = args.stack != "official" or args.official_backend == "python"
+        if uses_inputs and (args.inputs is None or not args.inputs.is_dir()):
             print("bench_vision: --inputs must point to an existing input directory", file=sys.stderr)
             return 2
 
     ours_out = args.output_dir / "outputs_ours"
     off_out = args.official_outputs or (args.output_dir / "outputs_official")
+    capture_dirs = {"ours": ours_out, "official": None if args.official_outputs else off_out}
 
     reference_path = None if args.no_reference else args.reference
 
@@ -509,26 +482,9 @@ def main(argv: list[str] | None = None) -> int:
             if args.stack != "both":
                 order = [args.stack]
             for idx, side in enumerate(order):
-                if side == "ours":
-                    cmd = build_dx_open_rt_cmd(
-                        args.dx_open_rt,
-                        model_path,
-                        inputs_path,
-                        args.loops,
-                        ours_out if r == 0 else None,
-                        args.frames,
-                        args.submission,
-                        args.spin_us,
-                    )
-                    print(f"  round {r + 1} ({idx + 1}/{len(order)}) ours: {shlex.join(cmd)}")
-                elif args.official_backend == "dxrun":
-                    cmd = build_dxrun_cmd(args.dxrun, model_path, args.seconds)
-                    print(f"  round {r + 1} ({idx + 1}/{len(order)}) official: {shlex.join(cmd)}")
-                else:
-                    print(
-                        f"  round {r + 1} ({idx + 1}/{len(order)}) official: "
-                        f"python dx_engine.InferenceEngine({model_path}) loops={args.loops} frames={args.frames}"
-                    )
+                outputs = capture_dirs[side] if r == 0 else None
+                _, cmd = build_vision_command(args, side, model_path, inputs_path, outputs)
+                print(f"  round {r + 1} ({idx + 1}/{len(order)}) {side}: {shlex.join(cmd)}")
         return 0
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -561,40 +517,22 @@ def main(argv: list[str] | None = None) -> int:
                     backend_name = f"{args.official_backend}(mock)"
             else:
                 start_temp, start_clk = sample_dxcli(args.dxcli)
-                if side == "ours":
-                    cmd = build_dx_open_rt_cmd(
-                        args.dx_open_rt,
-                        model_path,
-                        inputs_path,
-                        args.loops,
-                        ours_out if capture else None,
-                        args.frames,
-                        args.submission,
-                        args.spin_us,
-                    )
-                    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-                    if proc.returncode != 0:
-                        print(f"bench_vision: dx_open_rt failed: {proc.stderr.strip()}", file=sys.stderr)
-                        return proc.returncode
-                    metrics = parse_dx_open_rt_bench(proc.stdout)
-                    backend_name = "dx_open_rt"
-                elif args.official_backend == "dxrun":
-                    cmd = build_dxrun_cmd(args.dxrun, model_path, args.seconds)
-                    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
-                    if proc.returncode != 0:
-                        print(f"bench_vision: dxrun failed: {proc.stderr.strip()}", file=sys.stderr)
-                        return proc.returncode
-                    metrics = parse_dxrun_output(proc.stdout + "\n" + proc.stderr)
-                    backend_name = "dxrun"
+                outputs = capture_dirs[side] if capture else None
+                backend_name, cmd = build_vision_command(args, side, model_path, inputs_path, outputs)
+                proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
+                if proc.returncode != 0:
+                    print(f"bench_vision: {backend_name} failed: {proc.stderr.strip()}", file=sys.stderr)
+                    return proc.returncode
+                if backend_name == "dxrun":
+                    output = proc.stdout + "\n" + proc.stderr
+                    version = re.search(r"^Runtime Framework Version:\s+v?(\S+)", output, re.MULTILINE)
+                    if args.official_version and (version is None or version[1] != args.official_version):
+                        found = version[1] if version else "unknown"
+                        print(f"bench_vision: expected DX-RT {args.official_version}, got {found}", file=sys.stderr)
+                        return 2
+                    metrics = parse_dxrun_output(output)
                 else:
-                    metrics = run_official_python_dx_engine(
-                        model_path,
-                        inputs_path,
-                        off_out if capture and args.official_outputs is None else None,
-                        args.frames,
-                        args.loops,
-                    )
-                    backend_name = "dx_engine"
+                    metrics = parse_dx_open_rt_bench(proc.stdout)
                 end_temp, end_clk = sample_dxcli(args.dxcli)
 
             thermal_ok = evaluate_thermal_gate(
@@ -632,7 +570,8 @@ def main(argv: list[str] | None = None) -> int:
             )
 
     parity = None
-    if ours_out.is_dir() and off_out.is_dir() and any(ours_out.glob("*.bin")) and any(off_out.glob("*.bin")):
+    compare_outputs = args.mock or args.official_backend == "python" or args.official_outputs is not None
+    if compare_outputs and any(ours_out.glob("*.bin")) and any(off_out.glob("*.bin")):
         parity = compare_output_dirs(ours_out, off_out, dtype=args.output_dtype)
         for row in rows:
             row["parity_files"] = parity["files"]

@@ -1,104 +1,71 @@
 <!-- SPDX-License-Identifier: Apache-2.0
      Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc. -->
 
-# DX-M1 comparison benchmark harness
+# DX-M1 comparison benchmark
 
-Compares `dx_open_rt` and `dx_open_llm` (`dx_open_vlm`) against stock DEEPX `DX-RT` (`dxrun` or Python `dx_engine`, plus an official LLM command or baseline) on the same `.dxnn` files and the same DX-M1 card. Each run writes CSV, JSON, and Markdown summaries with latency, throughput, thermal and clock status around timed windows, exact output parity (`max_abs_diff`, `mean_abs_diff`, and SHA-256 match), and the recorded [reference rows](#reference-rows) for the same model. The reference rows used DX-RT 3.5.1; pass `--official-version` to label your own runs.
+Run the same `.dxnn` and prepared input tensors through `dx_open_rt` and DEEPX DX-RT 3.5.0 on one DX-M1. Both stacks run batch-one inference with one synchronous request in flight and 10 warmups. The harness alternates run order and records latency, FPS, the model hash, temperatures, clocks, and output parity in CSV, JSON, and Markdown. [Benchmark method](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/benchmark-method.md)
 
-Full measurement boundaries and thermal gating rules live in [docs/benchmark-method.md](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/benchmark-method.md).
+## Dry run
+
+`--dry-run` prints the shell-quoted inference commands in run order and shows any matching reference rows. Placeholder paths work.
+
+```sh
+bash bench/run_compare.sh --mode vision --dry-run \
+  --model /path/to/resnet50.dxnn --inputs /path/to/inputs \
+  --vision-name ResNet-50 --output-dir /tmp/dx-bench-preview
+```
+
+Run the report pipeline with synthetic outputs using `--mock`. The test suite exercises the same synthetic path.
+
+```sh
+bash bench/run_compare.sh --mode all --mock --output-dir /tmp/dx-bench-mock
+make bench-test
+```
+
+## Vision
+
+On the DX-M1 host, put `dx_open_rt` on PATH and use a Python environment with NumPy and the `dx_engine` 3.5.0 wheel. Install the matching DX-RT 3.5.0 library. The harness checks both versions. [DX-RT v3.5.0](https://github.com/DEEPX-AI/dx_rt/tree/v3.5.0)
+
+Use `dx_open_rt --inspect model.dxnn` to list the tensor names, shapes, and byte counts. Put the raw tensors in the input directory as `<tensor>_<frame>.bin`. Both runtimes time frame 0 and save the requested frames for parity. For non-FP32 outputs, use `--output-dtype bytes` with `bench/bench_vision.py`.
+
+```sh
+bash bench/run_compare.sh --mode vision \
+  --model /path/to/resnet50.dxnn --inputs /path/to/inputs \
+  --vision-name ResNet-50 --rounds 2 --loops 100 --frames 4 \
+  --output-dir /tmp/dx-bench-vision
+```
+
+`--official-backend dxrun` runs the same model in the vendor's asynchronous throughput mode using `--seconds`. Use the default Python backend for paired timing and output parity. `--official-version` selects the installed DX-RT version to check.
+
+## LLM and VLM
+
+Supply a stock runner that loads the same graph directory through DX-RT, uses the same prompt IDs and context length, and decodes greedily with MTP off. It writes `<prompt-stem>.csv` using the open runner's timing columns and can emit `.tokens` and `.logits.f32` files for parity. Add `--dry-run` to inspect the expanded commands.
+
+```sh
+python3 bench/bench_llm.py \
+  --name LFM3-1.7B --official-version 3.5.0 \
+  --pack /path/to/pack --graphs /path/to/graphs --ids /path/to/prompt_128.ids \
+  --lfm3 --prefill --max-new 128 --rounds 3 \
+  --official-cmd '/path/to/stock-runner --graphs {graphs} --ids {ids} --output {output_dir} --max-new {max_new} --ctx {ctx}' \
+  --output-dir /tmp/dx-bench-llm
+```
+
+`--official-baseline FILE` accepts recorded JSON or CSV timings. `--binary dx_open_vlm` selects the open VLM runner. The wrapper also accepts `--mode llm` and `--mode all`.
 
 ## Scripts
 
 | File | Role |
 | --- | --- |
-| `bench_vision.py` | Same-card vision comparison (`dx_open_rt` vs stock `dxrun` or `dx_engine`) with alternating rounds, `dxcli -s` thermal gating, and float32/byte output `max_abs_diff` parity |
-| `bench_llm.py` | Same-card LLM/VLM comparison (`dx_open_llm` / `dx_open_vlm` vs stock runner or baseline JSON/CSV) for 128-in / 128-out greedy decode (MTP off), token parity, and float32 logit `max_abs_diff` |
-| `run_compare.sh` | Exclusive-device wrapper (`fuser /dev/dxrt0`) running vision, LLM, or both and assembling `<output-dir>/comparison.md` |
-| `reference/vision.csv`, `reference/llm.csv` | Recorded DX-M1 measurements that reports and `--dry-run` print next to a run of the same model |
-| `reference_rows.py` | Loads the reference CSVs, matches them by model name, and renders the report section |
-| `tests/test_bench.py` | Hardware-free `unittest` suite exercising `--mock`, `--dry-run`, output parsers, thermal gating, reference rows, and `max_abs_diff` tolerance enforcement |
-
-## Hardware-free checks
-
-Both scripts and the wrapper run without a DX-M1 card under `--dry-run` (prints the exact `dx_open_rt`, `dxrun`, and `dx_open_llm` command lines plus matching reference rows, without opening `/dev/dxrt0`) or `--mock` (executes the full timing, parity, CSV, and Markdown pipeline on synthetic outputs):
-
-```sh
-python3 bench/bench_vision.py --mock --output-dir /tmp/dx-bench-mock/vision
-python3 bench/bench_llm.py --mock --output-dir /tmp/dx-bench-mock/llm
-bash bench/run_compare.sh --mode all --mock --output-dir /tmp/dx-bench-mock/all
-
-bash bench/run_compare.sh --mode all --dry-run \
-  --model /path/to/resnet50.dxnn --inputs /path/to/inputs --vision-name ResNet-50 \
-  --name LFM3-1.7B --pack /path/to/pack --graphs /path/to/graphs --ids /path/to/prompt_128.ids \
-  --lfm3 --prefill --output-dir /tmp/dx-bench-dry
-
-PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s bench/tests -t . -v
-```
-
-## Live same-card comparison
-
-Confirm `/dev/dxrt0` is idle (`fuser /dev/dxrt0` empty) and that the card starts at or below 70 °C at 1000 MHz. Only one process may hold `/dev/dxrt0` at a time.
-
-### Vision (`dx_open_rt` vs stock `DX-RT`)
-
-```sh
-# Compare identical .dxnn graph and raw input tensors (<tensor>_0.bin)
-python3 bench/bench_vision.py \
-  --model /path/to/resnet50.dxnn \
-  --inputs /path/to/inputs \
-  --name ResNet-50 --official-version 3.5.1 \
-  --official-backend dxrun \
-  --rounds 2 --loops 100 --seconds 5 \
-  --output-dir /tmp/dx-bench-vision
-
-# Use --official-backend python (dx_engine) to capture stock float32 outputs
-# and enforce bit-exact max_abs_diff == 0.0 against dx_open_rt
-python3 bench/bench_vision.py \
-  --model /path/to/resnet50.dxnn \
-  --inputs /path/to/inputs \
-  --name ResNet-50 --official-version 3.5.1 \
-  --official-backend python \
-  --frames 4 --max-abs-diff-tol 0.0 \
-  --rounds 2 --loops 100 \
-  --output-dir /tmp/dx-bench-vision-parity
-```
-
-### LLM / VLM (`dx_open_llm` vs stock `DX-RT`)
-
-```sh
-# Compare against a local stock command (placeholders: {ids}, {output_dir}, {max_new})
-python3 bench/bench_llm.py \
-  --name LFM3-1.7B --official-version 3.5.1 \
-  --pack /path/to/pack --graphs /path/to/graphs --ids /path/to/prompt_128.ids \
-  --lfm3 --prefill --fast --spin-us 2000 --threads 4 --max-new 128 \
-  --official-cmd "/path/to/official_llm_runner --ids {ids} --out {output_dir} --max-new {max_new}" \
-  --rounds 3 \
-  --output-dir /tmp/dx-bench-llm
-
-# Or compare against a recorded baseline JSON file (ttft_ms, tpot_ms, tokens, logits)
-python3 bench/bench_llm.py \
-  --name Qwen3-0.6B \
-  --pack /path/to/pack --graphs /path/to/graphs --ids /path/to/prompt_128.ids \
-  --prefill --fast --spin-us 2000 --threads 6 --max-new 128 \
-  --official-baseline /path/to/official_baseline.json \
-  --rounds 5 \
-  --output-dir /tmp/dx-bench-llm
-```
-
-### Combined wrapper
-
-```sh
-bash bench/run_compare.sh --mode all --official-version 3.5.1 \
-  --model /path/to/resnet50.dxnn --inputs /path/to/inputs --vision-name ResNet-50 \
-  --name LFM3-1.7B --pack /path/to/pack --graphs /path/to/graphs --ids /path/to/prompt_128.ids \
-  --lfm3 --prefill --rounds 2 --output-dir /tmp/dx-bench-all
-```
+| `run_compare.sh` | Checks device occupancy before live runs and collects reports in `comparison.md` |
+| `bench_vision.py`, `dx_engine_bench.py` | Compare vision runtimes and check raw output tensors |
+| `bench_llm.py` | Compare TTFT, TPOT, decode tok/s, and available token and logit outputs |
+| `reference/*.csv`, `reference_rows.py` | Record prior measurements and match rows by model name |
 
 ## Reference rows
 
 `--name` (or `--vision-name` in the wrapper) selects rows by model name, ignoring case, punctuation, and any `org/` prefix. Reports list every matching row. When a row is marked `comparable=yes`, they also give this run's ours throughput divided by the recorded ours value. `--reference FILE` points at another CSV, and `--no-reference` drops the section.
 
-Rows come in two kinds. `same-file` rows ran one DXNN file on both stacks, which is what this harness does. `results` rows compare our best build with DEEPX's own file or published figure, so the two sides used different artifacts. Speedup is ours over vendor: FPS for vision, decode speed for LLMs.
+The tables preserve the versions and conditions of the recorded runs. `same-file` rows used the same DXNN on both stacks. `results` rows used each stack's own build or a published figure. Speedup is open-stack FPS or decode speed divided by the vendor value. [Suite results](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md)
 
 ### Same file on both stacks (2026-12-14, driver 3.0.0)
 

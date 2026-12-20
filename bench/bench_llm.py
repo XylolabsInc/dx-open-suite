@@ -192,6 +192,22 @@ def build_dx_open_llm_cmd(args: argparse.Namespace, out_dir: Path, trace: bool =
     return cmd
 
 
+def build_official_cmd(args: argparse.Namespace, out_dir: Path) -> list[str]:
+    return [
+        part.format(
+            ids=args.ids, graphs=args.graphs, output_dir=out_dir,
+            max_new=args.max_new, ctx=args.ctx,
+        )
+        for part in shlex.split(args.official_cmd)
+    ]
+
+
+def round_order(round_index: int, live_official: bool) -> list[str]:
+    if not live_official:
+        return ["ours"]
+    return ["ours", "official"] if round_index % 2 == 0 else ["official", "ours"]
+
+
 def load_official_baseline(path: Path) -> dict[str, Any]:
     if path.suffix.lower() == ".json":
         data = json.loads(path.read_text(encoding="utf-8"))
@@ -359,11 +375,11 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--trace", action="store_true", help="Also run logit trace parity check")
     parser.add_argument(
         "--official-cmd",
-        help="Command template for stock DX-RT runner ({ids}, {output_dir}, {max_new}, {ctx}); must emit <stem>.csv and optionally <stem>.tokens/<stem>.logits.f32",
+        help="Command template for stock DX-RT runner ({ids}, {graphs}, {output_dir}, {max_new}, {ctx}); must emit <stem>.csv and optionally <stem>.tokens/<stem>.logits.f32",
     )
     parser.add_argument("--official-baseline", type=Path, help="JSON or CSV baseline file for stock DX-RT metrics")
     parser.add_argument("--dxcli", default=None)
-    parser.add_argument("--official-version", default="", help="Stock DX-RT version label for reports (for example 3.5.1)")
+    parser.add_argument("--official-version", default="", help="Stock DX-RT version label for reports (for example 3.5.0)")
     parser.add_argument(
         "--reference",
         type=Path,
@@ -416,17 +432,16 @@ def main(argv: list[str] | None = None) -> int:
             matches = reference_rows.match_rows(reference_rows.load_rows(reference_path), args.name)
             for line in reference_rows.describe(matches, "ours_tok_s", "tok/s"):
                 print(f"  {line}")
+        if args.official_baseline:
+            print(f"  official baseline file: {args.official_baseline}")
         for r in range(args.rounds):
-            cmd = build_dx_open_llm_cmd(args, args.output_dir / f"round_{r + 1}" / "ours", trace=args.trace)
-            print(f"  round {r + 1} ours: {shlex.join(cmd)}")
-            if args.official_cmd:
-                off_dir = args.output_dir / f"round_{r + 1}" / "official"
-                formatted = args.official_cmd.format(
-                    ids=str(args.ids), output_dir=str(off_dir), max_new=args.max_new, ctx=args.ctx
-                )
-                print(f"  round {r + 1} official: {formatted}")
-            elif args.official_baseline:
-                print(f"  round {r + 1} official: baseline file {args.official_baseline}")
+            for side in round_order(r, bool(args.official_cmd)):
+                run_dir = args.output_dir / f"round_{r + 1}" / side
+                if side == "ours":
+                    cmd = build_dx_open_llm_cmd(args, run_dir, trace=args.trace and r == 0)
+                else:
+                    cmd = build_official_cmd(args, run_dir)
+                print(f"  round {r + 1} {side}: {shlex.join(cmd)}")
         return 0
 
     args.output_dir.mkdir(parents=True, exist_ok=True)
@@ -438,7 +453,7 @@ def main(argv: list[str] | None = None) -> int:
     has_live_official = bool(args.official_cmd) or args.mock
 
     for r in range(args.rounds):
-        order = ["ours", "official"] if (has_live_official and r % 2 == 0) else (["official", "ours"] if has_live_official else ["ours"])
+        order = round_order(r, has_live_official)
         order_label = "->".join(order)
         for side in order:
             run_dir = args.output_dir / f"round_{r + 1}" / side
@@ -461,10 +476,8 @@ def main(argv: list[str] | None = None) -> int:
                         return proc.returncode
                     metrics = parse_dx_open_llm_csv(run_dir / f"{stem}.csv")
                 else:
-                    formatted = args.official_cmd.format(
-                        ids=str(args.ids), output_dir=str(run_dir), max_new=args.max_new, ctx=args.ctx
-                    )
-                    proc = subprocess.run(shlex.split(formatted), capture_output=True, text=True, check=False)
+                    cmd = build_official_cmd(args, run_dir)
+                    proc = subprocess.run(cmd, capture_output=True, text=True, check=False)
                     if proc.returncode != 0:
                         print(f"bench_llm: official command failed: {proc.stderr.strip()}", file=sys.stderr)
                         return proc.returncode
