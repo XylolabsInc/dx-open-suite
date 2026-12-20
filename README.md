@@ -31,7 +31,7 @@ git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git 
 ./runtime/scripts/run-llm.sh --model Xylolabs/LFM3-1.7B-DEEPX --prompt "Hello" --max-new 64
 ```
 
-With the open stack, INT8 Qwen2.5-0.5B-Instruct decoded [61.75 tokens/s](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md) on DX-M1. It was a greedy run with 128 prompt tokens and 128 generated tokens.
+With the open stack, INT8 [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) decoded [46.43 tokens/s](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md) on DX-M1 (42.26 tokens/s on the 243-graph Hugging Face pack; greedy 128-in / 128-out on driver 3.2.2).
 
 [Hugging Face collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [Xylolabs](https://xylolabs.com)
 
