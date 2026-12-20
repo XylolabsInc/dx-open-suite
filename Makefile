@@ -3,7 +3,7 @@
 
 CARGO ?= cargo
 PREFIX ?= $(HOME)/.local
-DX_TARGET_DIR ?= /tmp/dx-build
+DX_TARGET_DIR ?= $(or $(CARGO_TARGET_DIR),/tmp/dx-build)
 DRIVER_OUT ?= /tmp/dxm1-open-build
 
 .PHONY: help init update install build build-driver install-driver build-runtime build-compiler doctor quickstart bench-test test check clean

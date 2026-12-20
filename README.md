@@ -17,21 +17,24 @@
   <a href="https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
 </p>
 
-The suite pins the Linux driver, Rust runtime (`dx_open_*`), and DXNN compiler (`dxcc`) for DEEPX DX-M1. Install prebuilt Linux `x86_64` binaries (`dx_open_*` + `dxcc`) in one command (no Rust toolchain or clone needed):
+Compile ONNX models to DXNN with `dxcc` and run them on a DEEPX DX-M1 with
+`dx_open_rt`. On Linux x86_64, the installer verifies the runtime and compiler
+release archives, installs their binaries in `~/.local/bin`, and tests the
+compiler on a generated model. Use Bash with `curl`, `tar`, `gzip`, `install` and
+either `sha256sum` or `shasum`.
 
-```sh
-curl -fsSL https://raw.githubusercontent.com/XylolabsInc/dx-open-suite/main/scripts/install.sh | bash -s -- --prebuilt
+```bash
+(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/XylolabsInc/dx-open-suite/main/scripts/install.sh | bash -s -- --prebuilt) &&
+export PATH="$HOME/.local/bin:$PATH" &&
+dx_open_prof demo
 ```
 
-Or clone and build the full stack from source:
-
-```sh
-git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git && cd dx-open-suite
-./scripts/install.sh                          # add --with-driver on Linux hosts with a DX-M1 card
-./runtime/scripts/run-llm.sh --model Xylolabs/LFM3-1.7B-DEEPX --prompt "Hello" --max-new 64
-```
-
-With the open stack, INT8 [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX) decoded [46.43 tokens/s](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md) on DX-M1 (42.26 tokens/s on the 243-graph Hugging Face pack; greedy 128-in / 128-out on driver 3.2.2).
+The demo prints a profile of a synthetic trace. For a source build with
+pinned versions, see [Quickstart for agents](#quickstart-for-agents).
+The [DX-M1 results](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md)
+show 46.43 tokens per second for INT8 [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX)
+(42.26 tokens per second on the 243-graph Hugging Face pack) with a 128-token
+prompt and 128 greedy output tokens on driver 3.2.2.
 
 [Hugging Face collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [Xylolabs](https://xylolabs.com)
 
@@ -43,50 +46,43 @@ With the open stack, INT8 [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6
 | `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime over `/dev/dxrt0` (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof`, C/Python bindings) | Apache-2.0 |
 | `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | ONNX and LLM block compiler (`dxcc`) to DXNN v9 (GPTQ/MSE/MinMax, fused FFN/ShortConv, 6/4/2-bit packing; Rust) | Apache-2.0 |
 
-## Install, start, and run
+## Quickstart for agents
 
-Prebuilt Linux `x86_64` installs (`--prebuilt`) need no Rust toolchain. Source builds require Rust 1.100+ (`runtime/`), Rust 1.98+ (`compiler/`), and for driver install: Linux kernel headers, `dkms`, and `git` (upstream [dx_rt_npu_linux_driver v2.7.0](https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/tree/v2.7.0) is fetched automatically unless `DX_SOURCE` is set).
+Use Git, Bash, GNU Make, a C toolchain and Rust 1.100+ with Cargo.
+Run in a directory where Git can create a fresh checkout.
 
 ```sh
-# 1. Install dx_open_* and dxcc into ~/.local/bin (add --prebuilt to skip compiling Rust)
-./scripts/install.sh
-export PATH="$HOME/.local/bin:$PATH"
+git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git && cd dx-open-suite &&
+./scripts/install.sh --prefix "$HOME/.local" --skip-test &&
+PATH="$HOME/.local/bin:$PATH" make quickstart
+```
 
-# 2. Optional: install dxm1-open DKMS driver on DX-M1 hosts (set DX_SOURCE=/path for offline hosts)
-make install-driver
+The installer runs `dx_open_rt --help` and `dx_open_pack --help`. The final
+command generates an ONNX model, compiles it to DXNN, validates it and compares
+simulated output with FP32. Expect `dxcc quickstart PASS` and exit 0.
+Stop on any nonzero exit. No driver, card or model download is required.
 
-# 3. Verify toolchain, driver status, and hardware-free compiler smoke
-make doctor
-make quickstart
+`test -c /dev/dxrt0` reports whether the first device node exists (0 present,
+1 absent). The smoke test always runs on the host. `make doctor` reports
+missing tools without failing. See [AGENTS.md](AGENTS.md) for other targets.
 
-# 4. Inspect card, compile ONNX, or run a published LLM
-dx_open_rt --info && dx_open_rt --caps
-dxcc compile model.onnx --calib calib.npy -o model.dxnn --weights gptq
+## Run on a DX-M1
+
+From the source checkout on Linux, follow the
+[driver setup](https://github.com/XylolabsInc/dx-open-driver#install-and-start)
+for matching headers and DKMS. Once all clients have stopped, run
+`make install-driver`. The LFM3 example needs access to an idle `/dev/dxrt0`,
+the `hf` CLI and Python 3 with `tokenizers`.
+
+```sh
+export PATH="$HOME/.local/bin:$PATH" &&
+dx_open_rt --info && dx_open_rt --caps &&
 ./runtime/scripts/run-llm.sh --model Xylolabs/LFM3-1.7B-DEEPX --prompt "Hello" --max-new 64
 ```
 
-## Quickstart for Agents
-
-Non-interactive full-stack setup and verification sequence (see [AGENTS.md](AGENTS.md)):
-
-```sh
-# Bootstrap, install, and verify without hardware
-git submodule update --init --recursive
-./scripts/install.sh
-make doctor
-make test
-make check
-
-# Live device checks (only when fuser /dev/dxrt0 is empty)
-dx_open_rt --info
-dx_open_rt --caps
-dx_open_rt --dma-test
-```
-
-- Check `make doctor` and `fuser /dev/dxrt0` before any driver install or live run; only one process may hold `/dev/dxrt0` at a time.
-- Verify new `.dxnn` outputs off-device (`dxcc validate`, `dxcc check`, `dx_open_pack dry-run`) and verify LPDDR5 budget (`<= 3.92 GiB`) with `dx_open_llm --plan` before touching hardware.
-- On device-wide `EIO`, close all clients and run `sudo dx_open_rt --recover` instead of reloading `dxrt_driver`.
-- After pushing commits to `driver/`, `runtime/`, or `compiler/`, fast-forward and sign the matching submodule pointer here (`git commit -S`).
+See [getting started](docs/getting-started.md) for a generated ONNX input and
+the [recovery guide](https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/recovery-and-reset.md)
+for `EIO` after a device timeout.
 
 ## Comparison benchmark harness
 

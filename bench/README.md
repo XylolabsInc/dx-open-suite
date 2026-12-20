@@ -78,9 +78,12 @@ Vision rows ran batch 1 with one request in flight (10 warmups, 100 iterations) 
 | YOLO11n | 96.03 FPS | 1.30x | 5 frames, 3 outputs each |
 | openpilot Springbock (driving policy) | 95.64 FPS | 1.20x | 30 replay frames |
 | openpilot Super Leicht 2 (driver monitoring) | 98.46 FPS | 1.24x | 30 replay frames |
-| LFM3-1.7B | 17.75 tok/s (56.32 ms/token) | 1.43x (DX-RT 3.5.1: 12.45 tok/s) | 38,656,000 logits |
-| Qwen3-0.6B | 36.36 tok/s (27.50 ms/token) | 1.55x | 18,840,064 logits |
-| SmolLM2-135M-Instruct | 63.69 tok/s (15.70 ms/token) | 1.77x (35.94 tok/s) | 6,782,976 logits |
+
+| Model | Ours (tok/s) | Ours (ms/token) | DX-RT (tok/s) | Speedup | Matching logits |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| LFM3-1.7B | 17.75 | 56.32 | 12.45 (3.5.1) | 1.43x | 38,656,000 |
+| Qwen3-0.6B | 36.36 | 27.50 | - | 1.55x | 18,840,064 |
+| SmolLM2-135M-Instruct | 63.69 | 15.70 | 35.94 | 1.77x | 6,782,976 |
 
 ### Vision against DEEPX's Q-Lite files (DX-RT 3.5.1, driver 3.2.2)
 

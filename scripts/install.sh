@@ -14,7 +14,7 @@ fi
 
 PREFIX="${PREFIX:-$HOME/.local}"
 BIN_DIR="$PREFIX/bin"
-TARGET_DIR="${DX_TARGET_DIR:-/tmp/dx-build}"
+TARGET_DIR="${DX_TARGET_DIR:-${CARGO_TARGET_DIR:-/tmp/dx-build}}"
 PREBUILT=0
 WITH_DRIVER=0
 WITH_TB=0
@@ -75,7 +75,9 @@ TMP_DIRS=()
 cleanup() {
     local d
     for d in "${TMP_DIRS[@]:-}"; do
-        [[ -n "$d" && -d "$d" ]] && rm -rf "$d"
+        if [[ -n "$d" && -d "$d" ]]; then
+            rm -rf "$d"
+        fi
     done
 }
 trap cleanup EXIT
