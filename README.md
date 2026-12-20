@@ -17,7 +17,13 @@
   <a href="https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
 </p>
 
-The suite pins the Linux driver, Rust runtime (`dx_open_*`), and DXNN compiler (`dxcc`) for DEEPX DX-M1. Install the full stack and run a published LLM in three commands:
+The suite pins the Linux driver, Rust runtime (`dx_open_*`), and DXNN compiler (`dxcc`) for DEEPX DX-M1. Install prebuilt Linux `x86_64` binaries (`dx_open_*` + `dxcc`) in one command (no Rust toolchain or clone needed):
+
+```sh
+curl -fsSL https://raw.githubusercontent.com/XylolabsInc/dx-open-suite/main/scripts/install.sh | bash -s -- --prebuilt
+```
+
+Or clone and build the full stack from source:
 
 ```sh
 git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git && cd dx-open-suite
@@ -39,10 +45,10 @@ With the open stack, INT8 Qwen2.5-0.5B-Instruct decoded [61.75 tokens/s](https:/
 
 ## Install, start, and run
 
-Requires Rust 1.100+ (`runtime/`), Rust 1.98+ (`compiler/`), and for driver install: Linux kernel headers, `dkms`, and `git` (upstream [dx_rt_npu_linux_driver v2.7.0](https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/tree/v2.7.0) is fetched automatically unless `DX_SOURCE` is set).
+Prebuilt Linux `x86_64` installs (`--prebuilt`) need no Rust toolchain. Source builds require Rust 1.100+ (`runtime/`), Rust 1.98+ (`compiler/`), and for driver install: Linux kernel headers, `dkms`, and `git` (upstream [dx_rt_npu_linux_driver v2.7.0](https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/tree/v2.7.0) is fetched automatically unless `DX_SOURCE` is set).
 
 ```sh
-# 1. Install dx_open_* and dxcc into ~/.local/bin (plain clone initializes submodules automatically)
+# 1. Install dx_open_* and dxcc into ~/.local/bin (add --prebuilt to skip compiling Rust)
 ./scripts/install.sh
 export PATH="$HOME/.local/bin:$PATH"
 
