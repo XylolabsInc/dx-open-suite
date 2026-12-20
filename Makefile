@@ -6,7 +6,7 @@ PREFIX ?= $(HOME)/.local
 DX_TARGET_DIR ?= /tmp/dx-build
 DRIVER_OUT ?= /tmp/dxm1-open-build
 
-.PHONY: help init update install build build-driver install-driver build-runtime build-compiler doctor quickstart test check clean
+.PHONY: help init update install build build-driver install-driver build-runtime build-compiler doctor quickstart bench-test test check clean
 
 help:
 	@echo "dx-open-suite targets:"
@@ -18,6 +18,7 @@ help:
 	@echo "  make install-driver   Install dxm1-open DKMS driver via sudo (DX_SOURCE optional; auto-fetches v2.7.0)"
 	@echo "  make doctor           Check toolchain, installed binaries, driver status, and /dev/dxrt0"
 	@echo "  make quickstart       Run hardware-free compiler ONNX-to-DXNN smoke"
+	@echo "  make bench-test       Run hardware-free unit tests for bench/ comparison harness"
 	@echo "  make build-runtime    Build runtime/runtime/ (dx_open_rt, dx_open_llm, dx_open_vlm, C ABI)"
 	@echo "  make build-compiler   Build compiler/ (dxcc CLI)"
 	@echo "  make test             Run release unit and integration tests for runtime and compiler"
@@ -63,6 +64,9 @@ doctor:
 
 quickstart:
 	DXCC=$$(command -v dxcc || echo "$(PREFIX)/bin/dxcc") bash compiler/scripts/quickstart.sh
+
+bench-test:
+	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s bench/tests -t . -v
 
 test:
 	$(CARGO) test --workspace --release --manifest-path runtime/runtime/Cargo.toml --target-dir "$(DX_TARGET_DIR)"

@@ -88,6 +88,16 @@ dx_open_rt --dma-test
 - On device-wide `EIO`, close all clients and run `sudo dx_open_rt --recover` instead of reloading `dxrt_driver`.
 - After pushing commits to `driver/`, `runtime/`, or `compiler/`, fast-forward and sign the matching submodule pointer here (`git commit -S`).
 
+## Comparison benchmark harness
+
+Reproducible same-card comparisons (`dx_open_rt` and `dx_open_llm` against stock `DX-RT`, with thermal gating and `max_abs_diff` output parity) live under [`bench/`](bench/README.md):
+
+```sh
+# Hardware-free mock and unit checks
+bash bench/run_compare.sh --mode all --mock --output-dir /tmp/dx-bench-mock
+make bench-test
+```
+
 ## Kernel Hub packages
 
 Python `torch` wrappers for `dxcc` and DX-M1 execution live under [`hub/`](hub/README.md) and publish to the Hugging Face Kernel Hub:
