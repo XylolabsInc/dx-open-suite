@@ -23,8 +23,11 @@ MAX_START_TEMP=70
 MAX_END_TEMP=85
 MIN_CLOCK_MHZ=1000
 MAX_ABS_DIFF_TOL="0.0"
+OFFICIAL_VERSION=""
+NO_REFERENCE=0
 
 MODEL=""
+VISION_NAME=""
 INPUTS=""
 OFFICIAL_BACKEND="dxrun"
 PACK=""
@@ -58,9 +61,12 @@ Options:
   --max-end-temp C            Max end-of-run temperature (default: 85)
   --min-clock-mhz MHZ         Minimum NPU clock in MHz (default: 1000)
   --max-abs-diff-tol FLOAT    Maximum allowed abs diff for parity (default: 0.0)
+  --official-version VER      Stock DX-RT version label for reports (for example 3.5.1)
+  --no-reference              Skip the bench/reference/*.csv sections in reports
 
 Vision options:
   --model PATH                Path to .dxnn model
+  --vision-name LABEL         Model label for the vision report (default: model file stem)
   --inputs DIR                Directory with <tensor>_<frame>.bin files
   --official-backend BACKEND  dxrun or python (default: dxrun)
   --loops N                   dx_open_rt benchmark loops (default: 100)
@@ -102,7 +108,10 @@ while [ $# -gt 0 ]; do
         --max-end-temp) MAX_END_TEMP="$2"; shift 2 ;;
         --min-clock-mhz) MIN_CLOCK_MHZ="$2"; shift 2 ;;
         --max-abs-diff-tol) MAX_ABS_DIFF_TOL="$2"; shift 2 ;;
+        --official-version) OFFICIAL_VERSION="$2"; shift 2 ;;
+        --no-reference) NO_REFERENCE=1; shift ;;
         --model) MODEL="$2"; shift 2 ;;
+        --vision-name) VISION_NAME="$2"; shift 2 ;;
         --inputs) INPUTS="$2"; shift 2 ;;
         --official-backend) OFFICIAL_BACKEND="$2"; shift 2 ;;
         --name) LLM_NAME="$2"; shift 2 ;;
@@ -153,6 +162,8 @@ COMMON_FLAGS=(
 [ "$MOCK" -eq 1 ] && COMMON_FLAGS+=(--mock)
 [ "$DRY_RUN" -eq 1 ] && COMMON_FLAGS+=(--dry-run)
 [ "$SKIP_THERMAL" -eq 1 ] && COMMON_FLAGS+=(--skip-thermal-gate)
+[ -n "$OFFICIAL_VERSION" ] && COMMON_FLAGS+=(--official-version "$OFFICIAL_VERSION")
+[ "$NO_REFERENCE" -eq 1 ] && COMMON_FLAGS+=(--no-reference)
 
 if [ "$DRY_RUN" -eq 0 ]; then
     mkdir -p "$OUTPUT_DIR"
@@ -168,6 +179,7 @@ if [ "$MODE" = "vision" ] || [ "$MODE" = "all" ]; then
         --frames "$FRAMES"
     )
     [ -n "$MODEL" ] && VISION_ARGS+=(--model "$MODEL")
+    [ -n "$VISION_NAME" ] && VISION_ARGS+=(--name "$VISION_NAME")
     [ -n "$INPUTS" ] && VISION_ARGS+=(--inputs "$INPUTS")
     PYTHONDONTWRITEBYTECODE=1 "$PYTHON" "$SCRIPT_DIR/bench_vision.py" "${VISION_ARGS[@]}"
 fi

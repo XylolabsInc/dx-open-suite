@@ -19,8 +19,10 @@ import sys
 from typing import Any
 
 try:
+    from . import reference_rows
     from .bench_vision import evaluate_thermal_gate, sample_dxcli
 except ImportError:
+    import reference_rows
     from bench_vision import evaluate_thermal_gate, sample_dxcli
 
 
@@ -263,11 +265,13 @@ def render_markdown(
     rows: list[dict[str, Any]],
     token_parity: dict[str, Any] | None,
     logit_parity: dict[str, Any] | None,
+    official_version: str = "",
 ) -> str:
-    lines = [
-        "# LLM comparison report",
-        "",
-        "| Model | Stack | Valid rounds | Median TTFT (ms) | Median TPOT (ms) | Decode rate (tok/s) | Temp range (C) |",
+    lines = ["# LLM comparison report", ""]
+    if official_version:
+        lines.extend([f"Official stack: DX-RT {official_version}", ""])
+    lines += [
+        "| Model | Stack | Valid rounds | Decode rate (tok/s) | Median TPOT (ms) | Median TTFT (ms) | Temp range (C) |",
         "| --- | --- | ---: | ---: | ---: | ---: | --- |",
     ]
     by_stack: dict[tuple[str, str], list[dict[str, Any]]] = {}
@@ -285,8 +289,8 @@ def render_markdown(
         temp_str = f"{min(temps):.1f}..{max(temps):.1f}" if temps else "-"
         summary_meds[(model_name, stack)] = (med_ttft, med_tpot)
         lines.append(
-            f"| {model_name} | {stack} | {len(valid)}/{len(group)} | {med_ttft:.2f} | "
-            f"{med_tpot:.3f} | {med_tps:.2f} | {temp_str} |"
+            f"| {model_name} | {stack} | {len(valid)}/{len(group)} | {med_tps:.2f} | "
+            f"{med_tpot:.3f} | {med_ttft:.2f} | {temp_str} |"
         )
 
     for model_name in sorted({str(r["model"]) for r in rows}):
@@ -321,6 +325,16 @@ def render_markdown(
     return "\n".join(lines) + "\n"
 
 
+def ours_median_tok_s(rows: list[dict[str, Any]]) -> float | None:
+    """Decode rate from the median TPOT of thermally valid ours rows."""
+    ours = [r for r in rows if r["stack"] == "ours"]
+    used = [r for r in ours if r["thermal_ok"]] or ours
+    if not used:
+        return None
+    med_tpot = statistics.median(float(r["tpot_ms"]) for r in used)
+    return 1000.0 / med_tpot if med_tpot > 0 else None
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Compare dx_open_llm / dx_open_vlm against stock DX-RT on DX-M1."
@@ -349,6 +363,14 @@ def build_parser() -> argparse.ArgumentParser:
     )
     parser.add_argument("--official-baseline", type=Path, help="JSON or CSV baseline file for stock DX-RT metrics")
     parser.add_argument("--dxcli", default=None)
+    parser.add_argument("--official-version", default="", help="Stock DX-RT version label for reports (for example 3.5.1)")
+    parser.add_argument(
+        "--reference",
+        type=Path,
+        default=reference_rows.LLM_CSV,
+        help="Recorded reference rows matched by --name (default: bench/reference/llm.csv)",
+    )
+    parser.add_argument("--no-reference", action="store_true", help="Skip the reference-row section")
     parser.add_argument("--rounds", type=int, default=3)
     parser.add_argument("--max-abs-diff-tol", type=float, default=0.0)
     parser.add_argument("--require-token-exact", action="store_true")
@@ -386,8 +408,14 @@ def main(argv: list[str] | None = None) -> int:
                 print(f"bench_llm: {flag} does not exist: {path}", file=sys.stderr)
                 return 2
 
+    reference_path = None if args.no_reference else args.reference
+
     if args.dry_run:
         print(f"[dry-run] model={args.name} rounds={args.rounds} max_new={args.max_new}")
+        if reference_path is not None and reference_path.is_file():
+            matches = reference_rows.match_rows(reference_rows.load_rows(reference_path), args.name)
+            for line in reference_rows.describe(matches, "ours_tok_s", "tok/s"):
+                print(f"  {line}")
         for r in range(args.rounds):
             cmd = build_dx_open_llm_cmd(args, args.output_dir / f"round_{r + 1}" / "ours", trace=args.trace)
             print(f"  round {r + 1} ours: {shlex.join(cmd)}")
@@ -537,17 +565,24 @@ def main(argv: list[str] | None = None) -> int:
         writer.writeheader()
         writer.writerows(rows)
 
+    reference_md, reference_matches = reference_rows.reference_section(
+        reference_path, args.name, ours_median_tok_s(rows), "llm"
+    )
     summary = {
         "model": args.name,
         "mock": args.mock,
+        "official_version": args.official_version,
         "rows": rows,
         "token_parity": token_parity,
         "logit_parity": logit_parity,
+        "reference_rows": reference_matches,
     }
     (args.output_dir / "llm_summary.json").write_text(
         json.dumps(summary, indent=2) + "\n", encoding="utf-8"
     )
-    report_md = render_markdown(rows, token_parity, logit_parity)
+    report_md = render_markdown(rows, token_parity, logit_parity, args.official_version)
+    if reference_md:
+        report_md += "\n" + reference_md
     (args.output_dir / "llm_report.md").write_text(report_md, encoding="utf-8")
     print(report_md, end="")
 

@@ -18,6 +18,7 @@ if str(BENCH_DIR) not in sys.path:
 
 import bench_llm  # noqa: E402
 import bench_vision  # noqa: E402
+import reference_rows  # noqa: E402
 
 
 class VisionBenchTests(unittest.TestCase):
@@ -109,6 +110,68 @@ class LlmBenchTests(unittest.TestCase):
 
             dry_rc = bench_llm.main(["--dry-run", "--rounds", "2", "--output-dir", str(Path(tmp) / "dry")])
             self.assertEqual(dry_rc, 0)
+
+
+class ReferenceRowTests(unittest.TestCase):
+    def test_reference_files_parse(self) -> None:
+        vision = reference_rows.load_rows(reference_rows.VISION_CSV)
+        llm = reference_rows.load_rows(reference_rows.LLM_CSV)
+        self.assertTrue(vision and llm)
+        for row in vision:
+            self.assertIn(row["basis"], ("same-file", "results"))
+            self.assertIn(row["comparable"], ("yes", "no"))
+            self.assertIsNotNone(reference_rows.parse_value(row["ours_fps"]))
+            self.assertTrue(row["conditions"])
+        for row in llm:
+            self.assertIn(row["basis"], ("same-file", "results"))
+            self.assertIn(row["comparable"], ("yes", "no"))
+            tok_s = reference_rows.parse_value(row["ours_tok_s"])
+            tpot = reference_rows.parse_value(row["ours_tpot_ms"])
+            self.assertAlmostEqual(tok_s, 1000.0 / tpot, delta=0.02 * tok_s)
+            self.assertTrue(row["conditions"])
+
+    def test_name_matching_and_ranges(self) -> None:
+        self.assertEqual(reference_rows.normalize_name("LiquidAI/LFM3-1.7B"), "lfm317b")
+        self.assertEqual(reference_rows.normalize_name("resnet50"), "resnet50")
+        self.assertAlmostEqual(reference_rows.parse_value("1159.9-1163.4"), 1161.65, places=4)
+        self.assertIsNone(reference_rows.parse_value(""))
+        llm = reference_rows.load_rows(reference_rows.LLM_CSV)
+        bases = sorted(r["basis"] for r in reference_rows.match_rows(llm, "LFM3-1.7B"))
+        self.assertEqual(bases, ["results", "same-file"])
+        vision = reference_rows.load_rows(reference_rows.VISION_CSV)
+        self.assertEqual(len(reference_rows.match_rows(vision, "resnet50")), 3)
+
+    def test_ratio_only_for_comparable_rows(self) -> None:
+        vision = reference_rows.load_rows(reference_rows.VISION_CSV)
+        md = reference_rows.render_vision(reference_rows.match_rows(vision, "ResNet-50"), 464.04)
+        self.assertIn("1.000x", md)
+        self.assertEqual(md.count("1.000x"), 1)
+
+    def test_reports_include_reference_rows(self) -> None:
+        with tempfile.TemporaryDirectory() as tmp:
+            out = Path(tmp) / "llm"
+            rc = bench_llm.main(
+                ["--mock", "--name", "LFM3-1.7B", "--rounds", "2", "--max-new", "16",
+                 "--official-version", "3.5.1", "--output-dir", str(out)]
+            )
+            self.assertEqual(rc, 0)
+            report = (out / "llm_report.md").read_text(encoding="utf-8")
+            self.assertIn("Official stack: DX-RT 3.5.1", report)
+            self.assertIn("Reference rows (`bench/reference/llm.csv`)", report)
+            summary = json.loads((out / "llm_summary.json").read_text(encoding="utf-8"))
+            self.assertEqual(len(summary["reference_rows"]), 2)
+
+            vout = Path(tmp) / "vision"
+            rc = bench_vision.main(["--mock", "--name", "ResNet-50", "--rounds", "2", "--output-dir", str(vout)])
+            self.assertEqual(rc, 0)
+            self.assertIn("Reference rows", (vout / "vision_report.md").read_text(encoding="utf-8"))
+
+            nout = Path(tmp) / "none"
+            rc = bench_vision.main(
+                ["--mock", "--name", "ResNet-50", "--no-reference", "--rounds", "1", "--output-dir", str(nout)]
+            )
+            self.assertEqual(rc, 0)
+            self.assertNotIn("Reference rows", (nout / "vision_report.md").read_text(encoding="utf-8"))
 
 
 class WrapperScriptTests(unittest.TestCase):

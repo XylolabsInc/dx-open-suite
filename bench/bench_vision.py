@@ -21,6 +21,11 @@ import sys
 import time
 from typing import Any
 
+try:
+    from . import reference_rows
+except ImportError:
+    import reference_rows
+
 
 CSV_FIELDS = [
     "model",
@@ -360,10 +365,15 @@ def write_mock_outputs(target_dir: Path, frames: int, elements: int = 1000) -> N
         (target_dir / f"output_{frame}.bin").write_bytes(values.tobytes())
 
 
-def render_markdown(rows: list[dict[str, Any]], parity: dict[str, Any] | None) -> str:
-    lines = [
-        "# Vision comparison report",
-        "",
+def render_markdown(
+    rows: list[dict[str, Any]],
+    parity: dict[str, Any] | None,
+    official_version: str = "",
+) -> str:
+    lines = ["# Vision comparison report", ""]
+    if official_version:
+        lines.extend([f"Official stack: DX-RT {official_version}", ""])
+    lines += [
         "| Model | Stack | Valid rounds | Median FPS | Median latency (ms) | Device (ms) | Temp range (C) |",
         "| --- | --- | ---: | ---: | ---: | ---: | --- |",
     ]
@@ -419,6 +429,13 @@ def render_markdown(rows: list[dict[str, Any]], parity: dict[str, Any] | None) -
     return "\n".join(lines) + "\n"
 
 
+def ours_median_fps(rows: list[dict[str, Any]]) -> float | None:
+    """Median FPS of thermally valid ours rows (all ours rows when none pass the gate)."""
+    ours = [r for r in rows if r["stack"] == "ours"]
+    used = [r for r in ours if r["thermal_ok"]] or ours
+    return statistics.median(float(r["fps"]) for r in used) if used else None
+
+
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         description="Compare dx_open_rt against stock DX-RT on the same DX-M1 card."
@@ -433,6 +450,14 @@ def build_parser() -> argparse.ArgumentParser:
     parser.add_argument("--dx-open-rt", default="dx_open_rt")
     parser.add_argument("--dxrun", default="dxrun")
     parser.add_argument("--dxcli", default=None, help="Thermal status binary (defaults to dxcli / dxrt-cli)")
+    parser.add_argument("--official-version", default="", help="Stock DX-RT version label for reports (for example 3.5.1)")
+    parser.add_argument(
+        "--reference",
+        type=Path,
+        default=reference_rows.VISION_CSV,
+        help="Recorded reference rows matched by --name (default: bench/reference/vision.csv)",
+    )
+    parser.add_argument("--no-reference", action="store_true", help="Skip the reference-row section")
     parser.add_argument("--submission", choices=("auto", "fast", "v2", "split"), default="auto")
     parser.add_argument("--spin-us", type=int, default=250)
     parser.add_argument("--rounds", type=int, default=2)
@@ -471,8 +496,14 @@ def main(argv: list[str] | None = None) -> int:
     ours_out = args.output_dir / "outputs_ours"
     off_out = args.official_outputs or (args.output_dir / "outputs_official")
 
+    reference_path = None if args.no_reference else args.reference
+
     if args.dry_run:
         print(f"[dry-run] model={model_name} stack={args.stack} rounds={args.rounds}")
+        if reference_path is not None and reference_path.is_file():
+            matches = reference_rows.match_rows(reference_rows.load_rows(reference_path), model_name)
+            for line in reference_rows.describe(matches, "ours_fps", "FPS"):
+                print(f"  {line}")
         for r in range(args.rounds):
             order = ["ours", "official"] if r % 2 == 0 else ["official", "ours"]
             if args.stack != "both":
@@ -615,17 +646,24 @@ def main(argv: list[str] | None = None) -> int:
         writer.writeheader()
         writer.writerows(rows)
 
+    reference_md, reference_matches = reference_rows.reference_section(
+        reference_path, model_name, ours_median_fps(rows), "vision"
+    )
     summary = {
         "model": model_name,
         "mock": args.mock,
+        "official_version": args.official_version,
         "model_sha256": model_sha,
         "rows": rows,
         "parity": parity,
+        "reference_rows": reference_matches,
     }
     (args.output_dir / "vision_summary.json").write_text(
         json.dumps(summary, indent=2) + "\n", encoding="utf-8"
     )
-    report_md = render_markdown(rows, parity)
+    report_md = render_markdown(rows, parity, args.official_version)
+    if reference_md:
+        report_md += "\n" + reference_md
     (args.output_dir / "vision_report.md").write_text(report_md, encoding="utf-8")
     print(report_md, end="")
 

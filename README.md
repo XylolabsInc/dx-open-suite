@@ -90,7 +90,7 @@ dx_open_rt --dma-test
 
 ## Comparison benchmark harness
 
-Reproducible same-card comparisons (`dx_open_rt` and `dx_open_llm` against stock `DX-RT`, with thermal gating and `max_abs_diff` output parity) live under [`bench/`](bench/README.md):
+Reproducible same-card comparisons (`dx_open_rt` and `dx_open_llm` against stock `DX-RT` on the same `.dxnn` files, with thermal gating, `max_abs_diff` output parity, and recorded reference rows) live under [`bench/`](bench/README.md):
 
 ```sh
 # Hardware-free mock and unit checks
