@@ -12,15 +12,17 @@
 
 <p align="center">
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="Apache-2.0 license"></a>
-  <img src="https://img.shields.io/badge/language-Makefile-007ec6" alt="Language Makefile">
+  <img src="https://img.shields.io/badge/language-Rust-007ec6" alt="Language Rust">
   <a href="https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5"><img src="https://img.shields.io/badge/Hugging%20Face-collection-ffbf00" alt="Hugging Face collection"></a>
   <a href="https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
 </p>
 
-The suite pins the Linux driver, Rust runtime, and DXNN compiler for DEEPX DX-M1. In a [checkout with submodules](#quick-start), run the driver-independent tests.
+The suite pins the Linux driver, Rust runtime (`dx_open_*`), and DXNN compiler (`dxcc`) for DEEPX DX-M1. Install the full stack and run a published LLM in three commands:
 
 ```sh
-make test
+git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git && cd dx-open-suite
+./scripts/install.sh                          # add --with-driver on Linux hosts with a DX-M1 card
+./runtime/scripts/run-llm.sh --model Xylolabs/LFM3-1.7B-DEEPX --prompt "Hello" --max-new 64
 ```
 
 With the open stack, INT8 Qwen2.5-0.5B-Instruct decoded [61.75 tokens/s](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md) on DX-M1. It was a greedy run with 128 prompt tokens and 128 generated tokens.
@@ -32,30 +34,53 @@ With the open stack, INT8 Qwen2.5-0.5B-Instruct decoded [61.75 tokens/s](https:/
 | Path | Repository | Role | License |
 | --- | --- | --- | --- |
 | `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open 3.2.2` DKMS patchset (`dx_dma`, `dxrt_driver`), PCIe and Thunderbolt/USB4, ABI 3/4 ioctls (C) | GPL-2.0-only / Apache-2.0 |
-| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime over `/dev/dxrt0` (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_pack`, `dx_open_prof`, C/Python bindings) | Apache-2.0 |
+| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime over `/dev/dxrt0` (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof`, C/Python bindings) | Apache-2.0 |
 | `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | ONNX and LLM block compiler (`dxcc`) to DXNN v9 (GPTQ/MSE/MinMax, fused FFN/ShortConv, 6/4/2-bit packing; Rust) | Apache-2.0 |
 
-## Quick start
+## Install, start, and run
 
-Requires Rust 1.100+ (`runtime/`), Rust 1.98+ (`compiler/`), and for driver install: kernel headers, `dkms`, and upstream [dx_rt_npu_linux_driver v2.7.0](https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/tree/v2.7.0).
+Requires Rust 1.100+ (`runtime/`), Rust 1.98+ (`compiler/`), and for driver install: Linux kernel headers, `dkms`, and `git` (upstream [dx_rt_npu_linux_driver v2.7.0](https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/tree/v2.7.0) is fetched automatically unless `DX_SOURCE` is set).
 
 ```sh
-git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git && cd dx-open-suite
-# Plain clone: make init  |  Pull latest main across submodules: make update
-make build && make test
+# 1. Install dx_open_* and dxcc into ~/.local/bin (plain clone initializes submodules automatically)
+./scripts/install.sh
+export PATH="$HOME/.local/bin:$PATH"
 
-# Optional: install DKMS driver
-git clone --branch v2.7.0 https://github.com/DEEPX-AI/dx_rt_npu_linux_driver.git /tmp/dx_rt_npu_linux_driver
-make install-driver DX_SOURCE=/tmp/dx_rt_npu_linux_driver
+# 2. Optional: install dxm1-open DKMS driver on DX-M1 hosts (set DX_SOURCE=/path for offline hosts)
+make install-driver
 
-# Inspect hardware, compile ONNX, or run a published LLM pack
-./runtime/runtime/target/release/dx_open_rt --info
-./runtime/runtime/target/release/dx_open_rt --caps
-./compiler/target/release/dxcc compile model.onnx --calib calib.npy -o model.dxnn --weights gptq
-huggingface-cli download Xylolabs/LFM3-1.7B-DEEPX --local-dir lfm3-dxm1
-./runtime/runtime/target/release/dx_open_llm --lfm3 --pack lfm3-dxm1/pack --graphs lfm3-dxm1/graphs \
-  --ids prompt.ids --max-new 64 --ctx 1280 --output results
+# 3. Verify toolchain, driver status, and hardware-free compiler smoke
+make doctor
+make quickstart
+
+# 4. Inspect card, compile ONNX, or run a published LLM
+dx_open_rt --info && dx_open_rt --caps
+dxcc compile model.onnx --calib calib.npy -o model.dxnn --weights gptq
+./runtime/scripts/run-llm.sh --model Xylolabs/LFM3-1.7B-DEEPX --prompt "Hello" --max-new 64
 ```
+
+## Quickstart for Agents
+
+Non-interactive full-stack setup and verification sequence (see [AGENTS.md](AGENTS.md)):
+
+```sh
+# Bootstrap, install, and verify without hardware
+git submodule update --init --recursive
+./scripts/install.sh
+make doctor
+make test
+make check
+
+# Live device checks (only when fuser /dev/dxrt0 is empty)
+dx_open_rt --info
+dx_open_rt --caps
+dx_open_rt --dma-test
+```
+
+- Check `make doctor` and `fuser /dev/dxrt0` before any driver install or live run; only one process may hold `/dev/dxrt0` at a time.
+- Verify new `.dxnn` outputs off-device (`dxcc validate`, `dxcc check`, `dx_open_pack dry-run`) and verify LPDDR5 budget (`<= 3.92 GiB`) with `dx_open_llm --plan` before touching hardware.
+- On device-wide `EIO`, close all clients and run `sudo dx_open_rt --recover` instead of reloading `dxrt_driver`.
+- After pushing commits to `driver/`, `runtime/`, or `compiler/`, fast-forward and sign the matching submodule pointer here (`git commit -S`).
 
 ## License
 
