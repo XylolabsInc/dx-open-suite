@@ -10,16 +10,15 @@
 
 <h1 align="center">dx-open-suite</h1>
 
-<p align="center"><b>Open-source Linux driver, Rust runtime, and ONNX-to-DXNN compiler for DEEPX DX-M1</b></p>
+The suite pins the Linux driver, Rust runtime, and DXNN compiler for DEEPX DX-M1. In a [checkout with submodules](#quick-start), run the driver-independent tests.
 
-<p align="center">
-  <a href="https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md">Docs</a> ·
-  <a href="https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md">Benchmarks</a> ·
-  <a href="https://github.com/XylolabsInc/dx-openpilot">dx-openpilot</a> ·
-  <a href="https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5">DEEPX NPU weights</a>
-</p>
+```sh
+make test
+```
 
-Umbrella repo pinning the three open-source DEEPX DX-M1 components as Git submodules (`dxm1-open 3.2.2`, Rust runtime, and `dxcc` compiler), with no `libdxrt.so` or `dx-com`.
+With the open stack, INT8 Qwen2.5-0.5B-Instruct decoded [61.75 tokens/s](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md) on DX-M1. It was a greedy run with 128 prompt tokens and 128 generated tokens.
+
+[Hugging Face collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [Xylolabs](https://xylolabs.com)
 
 ## Submodules
 
