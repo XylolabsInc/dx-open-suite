@@ -1,5 +1,8 @@
 /build/
 /target/
+/.hub-stage/
+__pycache__/
+*.pyc
 *.ko
 *.o
 *.mod

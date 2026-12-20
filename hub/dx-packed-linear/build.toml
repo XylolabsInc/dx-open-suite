@@ -1,0 +1,13 @@
+[general]
+name = "dx-packed-linear"
+version = 1
+edition = 6
+license = "Apache-2.0"
+backends = ["cpu"]
+upstream = "https://github.com/XylolabsInc/dx-open-suite"
+
+[general.hub]
+repo-id = "Xylolabs/dx-packed-linear"
+
+[torch-noarch]
+pyext = ["py", "pyi", "txt"]

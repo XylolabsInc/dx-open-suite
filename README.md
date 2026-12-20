@@ -88,6 +88,17 @@ dx_open_rt --dma-test
 - On device-wide `EIO`, close all clients and run `sudo dx_open_rt --recover` instead of reloading `dxrt_driver`.
 - After pushing commits to `driver/`, `runtime/`, or `compiler/`, fast-forward and sign the matching submodule pointer here (`git commit -S`).
 
+## Kernel Hub packages
+
+Python `torch` wrappers for `dxcc` and DX-M1 execution live under [`hub/`](hub/README.md) and publish to the Hugging Face Kernel Hub:
+
+| Package | Kernel Hub | Role |
+| --- | --- | --- |
+| [`hub/dx-packed-linear/`](hub/dx-packed-linear/CARD.md) | [Xylolabs/dx-packed-linear](https://huggingface.co/kernels/Xylolabs/dx-packed-linear) | Packed 8/6/4/2-bit linear projection (`dxcc compile` + `dxcc pack`, built-in ONNX `Gemm` emitter, `dxcc sim`) |
+| [`hub/dx-fused-ffn/`](hub/dx-fused-ffn/CARD.md) | [Xylolabs/dx-fused-ffn](https://huggingface.co/kernels/Xylolabs/dx-fused-ffn) | Fused two-plane SwiGLU FFN (`dxcc ffn2`, `--device-split` and `--prefill-seq`, 8/6/4/2-bit) |
+| [`hub/dx-shortconv/`](hub/dx-shortconv/CARD.md) | [Xylolabs/dx-shortconv](https://huggingface.co/kernels/Xylolabs/dx-shortconv) | Fused LFM3 ShortConv operator (`dxcc sconv`, 8/6/4/2-bit) |
+| [`hub/dx-cnn-fused/`](hub/dx-cnn-fused/CARD.md) | [Xylolabs/dx-cnn-fused](https://huggingface.co/kernels/Xylolabs/dx-cnn-fused) | SRAM-resident INT8 CNN compiler and runner (`dxcc cnn`, `--rgb`, `--resident`, `--emulate`) |
+
 ## License
 
 Suite `Makefile`, scripts, and docs: [Apache-2.0](LICENSE) ([NOTICE](NOTICE), [docs/licensing.md](docs/licensing.md)). Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc. Submodules: `driver/driver/` GPL-2.0-only; `driver/thunderbolt-linux/`, `runtime/`, and `compiler/` Apache-2.0.
