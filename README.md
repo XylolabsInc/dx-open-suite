@@ -139,6 +139,36 @@ decodes 42.26 tokens per second, and a build with fused `dxcc` graphs reaches
 46.43, both with a 128-token prompt and 128 greedy tokens on driver 3.2.2
 ([DX-M1 results](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md)).
 
+## Compared with DEEPX's stack
+
+Same DX-M1 (firmware 2.7.6, PCIe 3.0 x4, AMD Ryzen 5 9600X host), DEEPX's
+DX-COM 2.5.1 and DX-RT 3.5 on one side and this suite on the other. The
+"same DXNN" rows load identical files on both stacks and match bit for bit,
+so only the driver and runtime differ; there DX-RT ran on DEEPX's 2.7.0
+driver, and the vision rows used its Python binding.
+
+<picture>
+  <source media="(prefers-color-scheme: dark)" srcset="assets/stock-vs-ours-dx-m1-dark.png">
+  <img src="assets/stock-vs-ours-dx-m1-light.png" alt="DX-M1 throughput, DEEPX stack vs this suite, vision, openpilot and LLM decode" width="100%">
+</picture>
+
+| Model | Metric | What differs | DEEPX stack | This suite | Ratio |
+| --- | --- | --- | ---: | ---: | ---: |
+| SmolLM2-135M-Instruct | decode, tokens/s | driver + runtime, same DXNN | 35.94 | 63.69 | 1.77x |
+| Qwen3-0.6B | decode, tokens/s | driver + runtime, same DXNN | 23.51 | 36.36 | 1.55x |
+| LFM3-1.7B | decode, tokens/s | driver + runtime, same DXNN | 12.45 | 17.75 | 1.43x |
+| openpilot Super Leicht 2 | 1 stream, FPS | driver + runtime, same DXNN | 79.55 | 98.46 | 1.24x |
+| openpilot Springbock | 1 stream, FPS | driver + runtime, same DXNN | 79.48 | 95.64 | 1.20x |
+| MobileNetV2 | 3 cores, FPS | `dxcc cnn` + runtime | 3,479.4 to 3,488.5 | 4,001.4 to 4,002.1 | 1.15x |
+| ResNet-50 | 3 cores, FPS | `dxcc cnn` + runtime | 1,048.3 to 1,077.0 | 1,159.9 to 1,163.4 | 1.08x to 1.11x |
+| Qwen3-0.6B | decode, tokens/s | `dxcc` fused graphs, same runtime | 35.8 | 39.4 | 1.10x |
+
+On detectors, our own DX-COM builds on the open runtime run from 0.88x
+(YOLOv5n) to 1.10x (YOLOv8n) of DEEPX's Q-Lite files on DX-RT. Every row, with
+accuracy and conditions:
+[npu-benchmarks](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/stock-vs-ours.md#deepx-dx-m1)
+and [docs/results.md](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md).
+
 ## Kernel Hub packages
 
 [`hub/`](hub/README.md) holds PyTorch wrappers for DX-M1 programs and host SIMD kernels, published to the Hugging Face Kernel Hub:
