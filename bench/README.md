@@ -75,7 +75,7 @@ Vision rows ran batch 1 with one request in flight (10 warmups, 100 iterations) 
 | --- | ---: | ---: | --- |
 | ResNet-50 | 464.04 FPS | 1.12x | 40 frames |
 | MobileNetV2 | 1,234.32 FPS | 1.25x | 40 frames |
-| YOLO11n | 96.03 FPS | 1.30x | 5 frames, 3 outputs each |
+| YOLO11n | withdrawn (the logged timing was the Springbock entry) | - | 5 frames, 3 outputs each |
 | openpilot Springbock (driving policy) | 95.64 FPS | 1.20x | 30 replay frames |
 | openpilot Super Leicht 2 (driver monitoring) | 98.46 FPS | 1.24x | 30 replay frames |
 
