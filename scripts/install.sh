@@ -14,7 +14,7 @@ fi
 
 PREFIX="${PREFIX:-$HOME/.local}"
 BIN_DIR="$PREFIX/bin"
-TARGET_DIR="${DX_TARGET_DIR:-${CARGO_TARGET_DIR:-/tmp/dx-build}}"
+TARGET_DIR="${DX_TARGET_DIR:-${CARGO_TARGET_DIR:-}}"
 PREBUILT=0
 WITH_DRIVER=0
 WITH_TB=0
@@ -28,7 +28,7 @@ Usage: install.sh [--prebuilt] [--prefix DIR] [--target-dir DIR] [--with-driver]
 Options:
   --prebuilt        Download prebuilt Linux x86_64 release tarballs (no Rust toolchain or git clone needed)
   --prefix DIR      Install prefix for dx_open_* and dxcc (default: \$HOME/.local)
-  --target-dir DIR  Cargo target directory for runtime source build (default: /tmp/dx-build)
+  --target-dir DIR  Cargo target directory for runtime source build (default: a new directory under \$TMPDIR or /tmp, removed on exit)
   --with-driver     Also install dxm1-open DKMS driver via sudo (auto-fetches v2.7.0 if DX_SOURCE unset)
   --thunderbolt     With --with-driver, also install Thunderbolt/USB4 udev rules
   --with-python     Also build and install the dx_open Python wheel (source build, requires maturin)
@@ -88,7 +88,7 @@ install_prebuilt_bins() {
     local archive="${repo}-linux-x86_64.tar.gz"
     local base_url="https://github.com/XylolabsInc/$repo/releases/latest/download"
     local tmp
-    tmp=$(mktemp -d /tmp/dx-suite-install.XXXXXX)
+    tmp=$(mktemp -d "${TMPDIR:-/tmp}/dx-suite-install.XXXXXX")
     TMP_DIRS+=("$tmp")
     echo "Downloading $base_url/$archive..."
     curl -fsSL "$base_url/$archive" -o "$tmp/$archive"
@@ -130,7 +130,7 @@ if [[ $PREBUILT -eq 1 ]]; then
 
     if [[ $SKIP_TEST -eq 0 ]]; then
         "$BIN_DIR/dx_open_rt" --help >/dev/null
-        WORK=$(mktemp -d /tmp/dxcc-smoke.XXXXXX)
+        WORK=$(mktemp -d "${TMPDIR:-/tmp}/dxcc-smoke.XXXXXX")
         TMP_DIRS+=("$WORK")
         "$BIN_DIR/dxcc" testgen --k 64 --n 64 --bias --flat --frames 4 -o "$WORK/gen"
         "$BIN_DIR/dxcc" compile "$WORK/gen/model.onnx" --calib "$WORK/gen/calib.npy" -o "$WORK/model.dxnn" --weights mse
@@ -147,6 +147,10 @@ else
         git -C "$HERE" submodule update --init --recursive
     fi
 
+    if [[ -z $TARGET_DIR ]]; then
+        TARGET_DIR=$(mktemp -d "${TMPDIR:-/tmp}/dx-suite-build.XXXXXX")
+        TMP_DIRS+=("$TARGET_DIR")
+    fi
     RT_FLAGS=(--prefix "$PREFIX" --target-dir "$TARGET_DIR")
     if [[ $WITH_PYTHON -eq 1 ]]; then RT_FLAGS+=(--with-python); fi
 
