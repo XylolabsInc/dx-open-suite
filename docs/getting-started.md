@@ -6,7 +6,8 @@
 This guide starts from a fresh checkout on a Linux host with a DX-M1. You
 compile a model with `dxcc`, run it on the card, compare the result with the
 simulator, and then run an LLM. Step 1 and the first half of step 3 work
-without a card.
+without a card. Agents can take the exact commands and expected output from
+the [README quickstart](../README.md#quickstart-for-agents) instead.
 
 ## 1. Build and install the tools
 
@@ -119,8 +120,8 @@ the [runtime README](https://github.com/XylolabsInc/dx-open-runtime/blob/main/ru
 
 ## If something fails
 
-- `dx_open_rt` cannot open `/dev/dxrt0`: check `make doctor`, the udev rule,
-  and that no other process holds the card (`sudo fuser /dev/dxrt0`).
+- Build errors, or `dx_open_rt` cannot open `/dev/dxrt0`: see the common
+  failures in the [README quickstart](../README.md#quickstart-for-agents).
 - Every call returns `EIO` after a timeout: stop all clients and run
   `sudo "$(command -v dx_open_rt)" --recover`
   ([recovery](https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/recovery-and-reset.md)).
