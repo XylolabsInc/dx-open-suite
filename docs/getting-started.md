@@ -20,7 +20,8 @@ cd dx-open-suite
 export PATH="$HOME/.local/bin:$PATH"
 ```
 
-`install.sh` builds the runtime in `/tmp/dx-build` and the compiler in
+`install.sh` builds the runtime in a temporary directory that it removes on
+exit (`--target-dir DIR` keeps the build) and the compiler in
 `compiler/target/`, installs `dx_open_*` and `dxcc` in `~/.local/bin`, and
 compiles a generated model as a smoke test. It checks out the submodules
 itself if you cloned without `--recurse-submodules`. `git submodule status`
