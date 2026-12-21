@@ -16,7 +16,7 @@ Projects for the Hugging Face [Kernel Hub](https://huggingface.co/docs/kernels),
 
 ## Build
 
-Stage local builds without Python bytecode artifacts:
+Stage every package under `/tmp/dx-hub-stage` without uploading. The script imports each staged package, so run it with `numpy` and `torch` installed:
 
 ```sh
 PYTHONDONTWRITEBYTECODE=1 python3 hub/upload.py --dry-run --out /tmp/dx-hub-stage

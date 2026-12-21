@@ -17,86 +17,134 @@
   <a href="https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
 </p>
 
-Compile ONNX models to DXNN with `dxcc` and run them on a DEEPX DX-M1 with
-`dx_open_rt`. On Linux x86_64, the installer verifies the runtime and compiler
-release archives, installs their binaries in `~/.local/bin`, and tests the
-compiler on a generated model. Use Bash with `curl`, `tar`, `gzip`, `install` and
-either `sha256sum` or `shasum`.
+This repository pins our open software stack for the DEEPX DX-M1 NPU as three
+submodules and builds and installs them together:
+
+| Path | Repository | Contents | License |
+| --- | --- | --- | --- |
+| `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open` 3.2.2 DKMS kernel driver, Thunderbolt/USB4 setup | GPL-2.0-only / Apache-2.0 |
+| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime and tools (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof`), C and Python bindings | Apache-2.0 |
+| `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | `dxcc`, an ONNX and LLM-block compiler to DXNN v9 with a host simulator | Apache-2.0 |
+
+This repository also has a benchmark harness against DEEPX's DX-RT
+([`bench/`](bench/README.md)), Hugging Face Kernel Hub packages
+([`hub/`](hub/README.md)) and DX-M1 hardware notes ([`docs/`](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md)).
+
+## Requirements
+
+- Release binaries: Linux x86-64 (the runtime needs AVX2 and FMA), Bash,
+  curl, tar and `sha256sum` or `shasum`.
+- Source builds: Git, GNU Make, Rust 1.100 or newer and a C compiler. The
+  runtime and compiler also build on macOS, where compiling, simulating and
+  profiling work without a card.
+- Running models: a DX-M1 card on a Linux 6.12 or newer host, with the kernel
+  headers and `dkms` for the driver.
+
+## Install
+
+Release binaries, without a checkout:
 
 ```bash
-(set -o pipefail && curl -fsSL https://raw.githubusercontent.com/XylolabsInc/dx-open-suite/main/scripts/install.sh | bash -s -- --prebuilt) &&
-export PATH="$HOME/.local/bin:$PATH" &&
+curl -fsSL https://raw.githubusercontent.com/XylolabsInc/dx-open-suite/main/scripts/install.sh | bash -s -- --prebuilt
+export PATH="$HOME/.local/bin:$PATH"
 dx_open_prof demo
 ```
 
-The demo prints a profile of a synthetic trace. For a source build with
-pinned versions, see [Quickstart for agents](#quickstart-for-agents).
-The [DX-M1 results](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md)
-show 46.43 tokens per second for INT8 [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX)
-(42.26 tokens per second on the 243-graph Hugging Face pack) with a 128-token
-prompt and 128 greedy output tokens on driver 3.2.2.
+The installer downloads the latest runtime and compiler releases, checks
+their SHA-256 sums, installs `dx_open_*` and `dxcc` in `~/.local/bin`, and
+compiles a generated test model. `dx_open_prof demo` prints a profile of a
+synthetic trace.
 
-[Hugging Face collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5) · [Xylolabs](https://xylolabs.com)
-
-## Submodules
-
-| Path | Repository | Role | License |
-| --- | --- | --- | --- |
-| `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open 3.2.2` DKMS patchset (`dx_dma`, `dxrt_driver`), PCIe and Thunderbolt/USB4, ABI 3/4 ioctls (C) | GPL-2.0-only / Apache-2.0 |
-| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime over `/dev/dxrt0` (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof`, C/Python bindings) | Apache-2.0 |
-| `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | ONNX and LLM block compiler (`dxcc`) to DXNN v9 (GPTQ/MSE/MinMax, fused FFN/ShortConv, 6/4/2-bit packing; Rust) | Apache-2.0 |
-
-## Quickstart for agents
-
-Use Git, Bash, GNU Make, a C toolchain and Rust 1.100+ with Cargo.
-Run in a directory where Git can create a fresh checkout.
+From source:
 
 ```sh
-git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git && cd dx-open-suite &&
-./scripts/install.sh --prefix "$HOME/.local" --skip-test &&
-PATH="$HOME/.local/bin:$PATH" make quickstart
+git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
+cd dx-open-suite
+./scripts/install.sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-The installer runs `dx_open_rt --help` and `dx_open_pack --help`. The final
-command generates an ONNX model, compiles it to DXNN, validates it and compares
-simulated output with FP32. Expect `dxcc quickstart PASS` and exit 0.
-Stop on any nonzero exit. No driver, card or model download is required.
-
-`test -c /dev/dxrt0` reports whether the first device node exists (0 present,
-1 absent). The smoke test always runs on the host. `make doctor` reports
-missing tools without failing. See [AGENTS.md](AGENTS.md) for other targets.
+This builds the runtime in `/tmp/dx-build` and the compiler in
+`compiler/target/`, installs both in `~/.local/bin` and runs the compiler
+smoke test. `./scripts/install.sh --help` lists the options, for example
+`--prefix`, `--target-dir`, `--with-driver` and `--skip-test`.
 
 ## Run on a DX-M1
 
-From the source checkout on Linux, follow the
-[driver setup](https://github.com/XylolabsInc/dx-open-driver#install-and-start)
-for matching headers and DKMS. Once all clients have stopped, run
-`make install-driver`. The LFM3 example needs access to an idle `/dev/dxrt0`,
-the `hf` CLI and Python 3 with `tokenizers`.
+From the source checkout on the Linux host with the card, install the driver
+(it uses `sudo`) and check the card:
 
 ```sh
-export PATH="$HOME/.local/bin:$PATH" &&
-dx_open_rt --info && dx_open_rt --caps &&
-./runtime/scripts/run-llm.sh --model Xylolabs/LFM3-1.7B-DEEPX --prompt "Hello" --max-new 64
+make install-driver
+make doctor
+dx_open_rt --info
+dx_open_rt --caps
 ```
 
-See [getting started](docs/getting-started.md) for a generated ONNX input and
-the [recovery guide](https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/recovery-and-reset.md)
-for `EIO` after a device timeout.
+`make install-driver` fetches DEEPX's v2.7.0 driver source unless
+`DX_SOURCE` points at a local copy. Non-root users also need a
+[udev rule](https://github.com/XylolabsInc/dx-open-driver#device-permissions).
 
-## Comparison benchmark harness
-
-Reproducible same-card comparisons (`dx_open_rt` and `dx_open_llm` against stock `DX-RT` on the same `.dxnn` files, with thermal gating, `max_abs_diff` output parity, and recorded reference rows) live under [`bench/`](bench/README.md):
+Then set up a Python environment for the download and tokenizer (on Debian
+and Ubuntu, install `python3-venv` first) and run a model from the
+[Hugging Face collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5):
 
 ```sh
-# Hardware-free mock and unit checks
+python3 -m venv ~/.venvs/dx
+. ~/.venvs/dx/bin/activate
+pip install huggingface-hub tokenizers
+./runtime/scripts/run-llm.sh --model Xylolabs/Qwen3-0.6B-DEEPX --prompt "The capital of France is" --max-new 32
+```
+
+This Hugging Face pack of Qwen3-0.6B decodes 42.26 tokens per second, and a
+build with fused `dxcc` graphs reaches 46.43, both with a 128-token prompt and
+128 greedy tokens on driver 3.2.2
+([DX-M1 results](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md)).
+[Getting started](docs/getting-started.md) walks through compiling a model,
+running it on the card and checking the output against the simulator.
+
+## Make targets
+
+| Target | What it does |
+| --- | --- |
+| `make doctor` | Report the toolchain, installed binaries, DKMS entry, modules and `/dev/dxrt*` (never fails) |
+| `make quickstart` | Compile a generated ONNX model and compare the simulator with FP32 (no card) |
+| `make install-driver` / `make build-driver` | Install the driver with DKMS, or only build the modules into `DRIVER_OUT` |
+| `make build` / `make install` | Build the runtime and compiler, or build and install them through `scripts/install.sh` |
+| `make test` / `make check` | Runtime and compiler tests, or clippy |
+| `make bench-test` | Unit tests for the benchmark harness (no card) |
+| `make init` / `make update` | Check out the pinned submodules, or move them to their latest `main` |
+
+## Quickstart for agents
+
+From a clone made with `--recurse-submodules`, with Rust 1.100 or newer and a
+C compiler, build into a fresh prefix and run the compiler smoke test. No card
+is needed, and this also works on macOS.
+
+```sh
+prefix=$(mktemp -d "${TMPDIR:-/tmp}/dx-open-suite.XXXXXX")
+./scripts/install.sh --prefix "$prefix" --target-dir "$prefix/target" --skip-test
+PATH="$prefix/bin:$PATH" make quickstart
+```
+
+Each command exits 0 on success; stop at the first nonzero exit. A good run
+ends with `dxcc quickstart PASS`. `test -c /dev/dxrt0` tells whether a card's
+device node exists, and `make doctor` reports what is missing without failing.
+[AGENTS.md](AGENTS.md) lists the other targets and rules.
+
+## Benchmark harness
+
+[`bench/`](bench/README.md) runs the same `.dxnn` files through `dx_open_rt`
+or `dx_open_llm` and DEEPX's DX-RT on one card, with thermal gating and output
+parity checks. This runs its report pipeline on synthetic data:
+
+```sh
 bash bench/run_compare.sh --mode all --mock --output-dir /tmp/dx-bench-mock
-make bench-test
 ```
 
 ## Kernel Hub packages
 
-PyTorch wrappers for DX-M1 programs and host SIMD kernels live under [`hub/`](hub/README.md) and publish to the Hugging Face Kernel Hub:
+[`hub/`](hub/README.md) holds PyTorch wrappers for DX-M1 programs and host SIMD kernels, published to the Hugging Face Kernel Hub:
 
 | Package | Kernel Hub | Role |
 | --- | --- | --- |
@@ -105,6 +153,12 @@ PyTorch wrappers for DX-M1 programs and host SIMD kernels live under [`hub/`](hu
 | [`hub/dx-shortconv/`](hub/dx-shortconv/CARD.md) | [Xylolabs/shortconv-DEEPX](https://huggingface.co/kernels/Xylolabs/shortconv-DEEPX) | Fused LFM3 ShortConv operator (`dxcc sconv`, 8/6/4/2-bit) |
 | [`hub/dx-cnn-fused/`](hub/dx-cnn-fused/CARD.md) | [Xylolabs/cnn-fused-DEEPX](https://huggingface.co/kernels/Xylolabs/cnn-fused-DEEPX) | SRAM-resident INT8 CNN compiler and runner (`dxcc cnn`, `--rgb`, `--resident`, `--emulate`) |
 | [`hub/dx-host-simd/`](hub/dx-host-simd/CARD.md) | [Xylolabs/host-simd-DEEPX](https://huggingface.co/kernels/Xylolabs/host-simd-DEEPX) | Native CPU math, fixed-grid input quantization, and packed weight rows |
+
+## Documentation
+
+- [Getting started](docs/getting-started.md): driver, a compiled model on the card, an LLM run
+- [Benchmark method](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/benchmark-method.md), [results](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md) and hardware notes
+- [Licensing](docs/licensing.md)
 
 ## License
 

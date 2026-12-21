@@ -1,63 +1,127 @@
 <!-- SPDX-License-Identifier: Apache-2.0
      Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc. -->
 
-# Build and run the suite
+# Getting started
 
-## Check out the pinned components
+This guide starts from a fresh checkout on a Linux host with a DX-M1. You
+compile a model with `dxcc`, run it on the card, compare the result with the
+simulator, and then run an LLM. Step 1 and the first half of step 3 work
+without a card.
 
-Linux host with Rust 1.100+ (`runtime/`, default `x86-64-v3`), Rust 1.98+ (`compiler/`), C compiler, Git, and Make ([README](../README.md#quickstart-for-agents), [runtime build](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md#build-and-install)).
+## 1. Build and install the tools
+
+You need Git, GNU Make, Rust 1.100 or newer and a C compiler.
 
 ```sh
 git clone --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
 cd dx-open-suite
-git submodule status --recursive
-
-DX_WORK=$(mktemp -d /tmp/dx-open.XXXXXXXX)
-export CARGO_TARGET_DIR="$DX_WORK/target"
-make build
-make test
+./scripts/install.sh
+export PATH="$HOME/.local/bin:$PATH"
 ```
 
-Without `--recurse-submodules`, run `make init` first. [Makefile](../Makefile) builds `runtime/runtime/Cargo.toml` and `compiler/Cargo.toml` into `$CARGO_TARGET_DIR/release`, and `make update` advances submodules to their tracked remote branches. Record the superproject commit and `git submodule status` for reproduction.
+`install.sh` builds the runtime in `/tmp/dx-build` and the compiler in
+`compiler/target/`, installs `dx_open_*` and `dxcc` in `~/.local/bin`, and
+compiles a generated model as a smoke test. It checks out the submodules
+itself if you cloned without `--recurse-submodules`. `git submodule status`
+prints the pinned commits; keep it with any result you want to reproduce.
 
-## Install the driver and confirm the board
+## 2. Install the driver
 
-Requires kernel headers, `dkms`, upstream `dx_rt_npu_linux_driver` tag `v2.7.0`, no active DX-M1 clients, and read/write permissions on `/dev/dxrt0` ([driver install](https://github.com/XylolabsInc/dx-open-driver/blob/main/driver/README.md#install-dkms)).
+The driver needs Linux 6.12 or newer, headers for the running kernel, `dkms`,
+`git`, `make` and `gcc`. Stop every program that uses the card, then run:
 
 ```sh
-git clone --branch v2.7.0 https://github.com/DEEPX-AI/dx_rt_npu_linux_driver.git \
-  "$DX_WORK/upstream-driver"
-make install-driver DX_SOURCE="$DX_WORK/upstream-driver"
-dkms status -m dxm1-open
-
-DXRT="$CARGO_TARGET_DIR/release/dx_open_rt"
-DXCC="$CARGO_TARGET_DIR/release/dxcc"
-"$DXRT" --info
-"$DXRT" --caps
+make install-driver
+make doctor
+dx_open_rt --info
+dx_open_rt --caps
 ```
 
-For an install-free build, run `make build-driver DX_SOURCE=... DRIVER_OUT=...` (recreates `DRIVER_OUT`). Compare reported firmware, driver, and channel count with hardware-notes.md and [runtime README](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md).
+`make install-driver` runs the driver installer with `sudo`. It fetches
+DEEPX's `dx_rt_npu_linux_driver` v2.7.0 and patches it; on a host without
+network access, pass a local checkout with
+`make install-driver DX_SOURCE=/path/to/dx_rt_npu_linux_driver`. `make doctor`
+shows the DKMS entry, the loaded modules and `/dev/dxrt*`. `--info` prints the
+firmware version and device memory, and `--caps` the execution ABI limits.
 
-## Run a generated model
+The device nodes are only accessible to root until you add the
+[udev rule](https://github.com/XylolabsInc/dx-open-driver#device-permissions).
+To build the modules without installing them, run
+`make build-driver DRIVER_OUT=/tmp/dxm1-open-build`.
 
-`dxcc testgen` writes a synthetic linear projection, calibration samples, and four raw frames (`<tensor>_<frame>.bin`, matching `--inspect` names and byte sizes; [compiler CLI](https://github.com/XylolabsInc/dx-open-compiler/blob/main/crates/dxcc/src/main.rs), [runtime CLI](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/crates/dx-cli/src/bin/dx_open_rt.rs)).
+## 3. Compile a model and run it on the card
+
+`dxcc testgen` writes a random 64x64 linear layer (`model.onnx`), calibration
+samples (`calib.npy`), four input samples (`inputs.npy`) and the same inputs
+as raw files for the runtime (`inputs/x_0.bin` to `inputs/x_3.bin`):
 
 ```sh
-"$DXCC" testgen --k 64 --n 64 -o "$DX_WORK/probe"
-cd "$DX_WORK/probe"
-"$DXCC" compile model.onnx --calib calib.npy --weights gptq -o linear.dxnn
-"$DXCC" validate linear.dxnn
-"$DXRT" --inspect linear.dxnn
-"$DXRT" --model linear.dxnn --inputs inputs --outputs outputs --frames 4
-"$DXCC" check model.onnx linear.dxnn --input inputs.npy
+dxcc testgen --k 64 --n 64 -o probe
+cd probe
+dxcc compile model.onnx --calib calib.npy --weights gptq -o linear.dxnn
+dxcc validate linear.dxnn
+dxcc check model.onnx linear.dxnn --input inputs.npy
+dx_open_rt --inspect linear.dxnn
 ```
 
-`dxcc check` compares host-emulated output against float ONNX; pass stacked FP32 device outputs (`.npy`) to `dxcc check --device` for silicon parity.
+`check` prints the cosine similarity and relative RMS error of the host
+simulator against the float model for each sample. `--inspect` lists the
+tensors the runtime expects:
 
-LFM3 run (`pack/` host tensors and scales, `graphs/` DXNNs, `prompt.ids` first-line token IDs; other families and prefill flags live in the [runtime docs](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md#llm-decoding)):
+```text
+npu=1 cpu=0 commands=4
+input x FLOAT32 shape=1x64x1x1 bytes=256
+output y FLOAT32 shape=1x64x1x1 bytes=256
+```
+
+Now run the four frames on the card and compare the card's output with the
+simulator. The `python3` line needs NumPy (`pip install numpy` in a virtual
+environment, such as the one step 4 creates):
 
 ```sh
-"$CARGO_TARGET_DIR/release/dx_open_llm" --lfm3 \
-  --pack "$MODEL_DIR/pack" --graphs "$MODEL_DIR/graphs" \
+dx_open_rt --model linear.dxnn --inputs inputs --outputs outputs --frames 4
+python3 -c 'import numpy as np; np.save("device.npy", np.stack([np.fromfile(f"outputs/y_{i}.bin", np.float32) for i in range(4)]))'
+dxcc check model.onnx linear.dxnn --input inputs.npy --device device.npy
+```
+
+With `--device`, each line also shows the card's cosine similarity to FP32 and
+its largest difference from the simulator, relative to the simulator's peak.
+
+## 4. Run an LLM
+
+`run-llm.sh` downloads a model from the
+[Hugging Face collection](https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5)
+into `~/.cache/dx-open/`, tokenizes the prompt, runs `dx_open_llm` and decodes
+the output. It needs `huggingface-hub` and `tokenizers` in a Python virtual
+environment (on Debian and Ubuntu, install `python3-venv` first):
+
+```sh
+python3 -m venv ~/.venvs/dx
+. ~/.venvs/dx/bin/activate
+pip install huggingface-hub tokenizers
+./runtime/scripts/run-llm.sh --model Xylolabs/LFM3-1.7B-DEEPX --prompt "Explain DMA briefly." --max-new 64
+```
+
+To run `dx_open_llm` yourself, put space-separated prompt token IDs on the
+first line of a file named `prompt.ids` and point it at the downloaded pack:
+
+```sh
+model=~/.cache/dx-open/Xylolabs__LFM3-1.7B-DEEPX
+dx_open_llm --lfm3 --pack "$model/pack" --graphs "$model/graphs" --plan
+dx_open_llm --lfm3 --pack "$model/pack" --graphs "$model/graphs" \
   --ids prompt.ids --ctx 1280 --max-new 64 --output results
 ```
+
+`--plan` prints the graph count and device bytes without opening the card.
+The run writes `results/prompt.tokens` and a per-token timing CSV,
+`results/prompt.csv`. Other model families, prefill and profiling flags are in
+the [runtime README](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md#llm-decoding).
+
+## If something fails
+
+- `dx_open_rt` cannot open `/dev/dxrt0`: check `make doctor`, the udev rule,
+  and that no other process holds the card (`sudo fuser /dev/dxrt0`).
+- Every call returns `EIO` after a timeout: stop all clients and run
+  `sudo "$(command -v dx_open_rt)" --recover`
+  ([recovery](https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/recovery-and-reset.md)).
+- More symptoms: [runtime troubleshooting](https://github.com/XylolabsInc/dx-open-runtime/blob/main/docs/troubleshooting.md).
