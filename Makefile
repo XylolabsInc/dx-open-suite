@@ -5,6 +5,8 @@ CARGO ?= cargo
 PREFIX ?= $(HOME)/.local
 DX_TARGET_DIR ?= $(or $(CARGO_TARGET_DIR),/tmp/dx-build)
 DRIVER_OUT ?= /tmp/dxm1-open-build
+# Cargo reads runtime/.cargo/config.toml (target-cpu=x86-64-v3) only when it runs inside runtime/.
+RUNTIME_TARGET_DIR = $(abspath $(DX_TARGET_DIR))
 
 .PHONY: help init update install build build-driver install-driver build-runtime build-compiler doctor quickstart bench-test test check clean
 
@@ -46,7 +48,7 @@ install-driver:
 	sudo env DX_SOURCE="$(DX_SOURCE)" bash driver/install.sh
 
 build-runtime:
-	$(CARGO) build --release --manifest-path runtime/runtime/Cargo.toml --target-dir "$(DX_TARGET_DIR)"
+	cd runtime && $(CARGO) build --release --manifest-path runtime/Cargo.toml --target-dir "$(RUNTIME_TARGET_DIR)"
 
 build-compiler:
 	$(CARGO) build --release --manifest-path compiler/Cargo.toml
@@ -69,13 +71,13 @@ bench-test:
 	PYTHONDONTWRITEBYTECODE=1 python3 -m unittest discover -s bench/tests -t . -v
 
 test:
-	$(CARGO) test --workspace --release --manifest-path runtime/runtime/Cargo.toml --target-dir "$(DX_TARGET_DIR)"
+	cd runtime && $(CARGO) test --workspace --release --manifest-path runtime/Cargo.toml --target-dir "$(RUNTIME_TARGET_DIR)"
 	$(CARGO) test --workspace --release --manifest-path compiler/Cargo.toml
 
 check:
-	$(CARGO) clippy --workspace --all-targets --manifest-path runtime/runtime/Cargo.toml --target-dir "$(DX_TARGET_DIR)"
+	cd runtime && $(CARGO) clippy --workspace --all-targets --manifest-path runtime/Cargo.toml --target-dir "$(RUNTIME_TARGET_DIR)"
 	$(CARGO) clippy --workspace --all-targets --manifest-path compiler/Cargo.toml
 
 clean:
-	$(CARGO) clean --manifest-path runtime/runtime/Cargo.toml --target-dir "$(DX_TARGET_DIR)"
+	cd runtime && $(CARGO) clean --manifest-path runtime/Cargo.toml --target-dir "$(RUNTIME_TARGET_DIR)"
 	$(CARGO) clean --manifest-path compiler/Cargo.toml
