@@ -17,7 +17,7 @@ tags:
   <h1>shortconv-DEEPX</h1>
 </div>
 
-Run one LFM3 ShortConv step and return the projected output and newest history row. The DEEPX DX-M1 graph comes from the `sconv` template in [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/92b458d).
+Run one LFM3 ShortConv step and return the projected output and newest history row. The DEEPX DX-M1 graph comes from the `sconv` template in [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/v0.1.1).
 
 ## Usage
 

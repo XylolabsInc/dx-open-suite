@@ -16,7 +16,7 @@ tags:
   <h1>host-simd-DEEPX</h1>
 </div>
 
-Run the CPU math used by the fast decode path in [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime/tree/567b5b5) and prepare low-bit weight rows for DX-M1. This package uses the runtime's Rust SIMD kernels for dot products, normalization, gated activations, and softmax.
+Run the CPU math used by the fast decode path in [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime/tree/v0.1.2) and prepare low-bit weight rows for DX-M1. This package uses the runtime's Rust SIMD kernels for dot products, normalization, gated activations, and softmax.
 
 ## Usage
 

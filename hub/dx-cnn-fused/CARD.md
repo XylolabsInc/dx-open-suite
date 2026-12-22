@@ -17,7 +17,7 @@ tags:
   <h1>cnn-fused-DEEPX</h1>
 </div>
 
-Compile an ONNX CNN to an INT8 DXNN graph for DEEPX DX-M1. This package wraps CNN lowering and emulation in [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/92b458d).
+Compile an ONNX CNN to an INT8 DXNN graph for DEEPX DX-M1. This package wraps CNN lowering and emulation in [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/v0.1.1).
 
 ## Usage
 

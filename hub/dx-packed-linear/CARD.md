@@ -17,7 +17,7 @@ tags:
   <h1>packed-linear-DEEPX</h1>
 </div>
 
-Compile and run a linear projection for DEEPX DX-M1. The package uses [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/92b458d) to write DXNN v9 with INT8 or packed 6-, 4-, or 2-bit weights.
+Compile and run a linear projection for DEEPX DX-M1. The package uses [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/v0.1.1) to write DXNN v9 with INT8 or packed 6-, 4-, or 2-bit weights.
 
 ## Usage
 

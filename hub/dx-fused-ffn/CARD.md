@@ -17,7 +17,7 @@ tags:
   <h1>fused-ffn-DEEPX</h1>
 </div>
 
-Compile the gate, up, and down projections of a SwiGLU FFN into one DXNN graph for DEEPX DX-M1. The package calls the `ffn2` template in [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/92b458d).
+Compile the gate, up, and down projections of a SwiGLU FFN into one DXNN graph for DEEPX DX-M1. The package calls the `ffn2` template in [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler/tree/v0.1.1).
 
 ## Usage
 
