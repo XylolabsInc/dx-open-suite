@@ -22,7 +22,7 @@ submodules and builds and installs them together:
 
 | Path | Repository | Contents | License |
 | --- | --- | --- | --- |
-| `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open` 3.2.2 DKMS kernel driver, Thunderbolt/USB4 setup | GPL-2.0-only / Apache-2.0 |
+| `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open` 3.2.3 DKMS kernel driver, Thunderbolt/USB4 setup | GPL-2.0-only / Apache-2.0 |
 | `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime and tools (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_rnnt`, `dx_open_pack`, `dx_open_prof`), C and Python bindings | Apache-2.0 |
 | `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | `dxcc`, an ONNX and LLM-block compiler to DXNN v9 with a host simulator | Apache-2.0 |
 
@@ -68,13 +68,13 @@ lspci -nn -d 1ff4:         # needs the device: one line per DX-M1
 uname -r                   # needs the device: 6.12 or newer, with headers and dkms installed
 ```
 
-Install the `v0.2.1` release. The clone pins each submodule's commit, and
+Install the `v0.2.2` release. The clone pins each submodule's commit, and
 `cargo fetch --locked` stops if a `Cargo.lock` no longer matches its manifest,
 so `install.sh` builds the locked versions. On a host where other jobs share
 `~/.cargo`, the `CARGO_HOME` line gives this job its own Cargo cache:
 
 ```sh
-git clone --branch v0.2.1 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
+git clone --branch v0.2.2 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
 cd dx-open-suite
 git submodule status       # compiler, driver, runtime; no line starts with - or +
 export CARGO_HOME="$(mktemp -d)"   # shared hosts only
