@@ -23,7 +23,7 @@ submodules and builds and installs them together:
 | Path | Repository | Contents | License |
 | --- | --- | --- | --- |
 | `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open` 3.2.2 DKMS kernel driver, Thunderbolt/USB4 setup | GPL-2.0-only / Apache-2.0 |
-| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime and tools (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_pack`, `dx_open_prof`), C and Python bindings | Apache-2.0 |
+| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime and tools (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_rnnt`, `dx_open_pack`, `dx_open_prof`), C and Python bindings | Apache-2.0 |
 | `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | `dxcc`, an ONNX and LLM-block compiler to DXNN v9 with a host simulator | Apache-2.0 |
 
 This repository also has a benchmark harness against DEEPX's DX-RT
@@ -111,6 +111,7 @@ Common failures:
 
 - `requires rustc 1.100` → `rustup update stable`.
 - `needs to be updated but --locked was passed` → a submodule is off its pinned commit or a manifest was edited; `git submodule update --init --recursive` restores the pins.
+- `the dx-open-runtime tools need AVX2 and FMA` → a `RUSTFLAGS` variable replaced the runtime's own setting, or `cargo` ran outside `runtime/`. Unset it, or set `RUSTFLAGS="-C target-cpu=x86-64-v3"`.
 - `dxcc not found. Run ./scripts/install.sh first.` → `export PATH="$prefix/bin:$PATH"`.
 - `dx_open_rt: /dev/dxrt0: No such file or directory` → the driver is not loaded; run `make install-driver`, then `make doctor`.
 - `dx_open_rt: /dev/dxrt0: Permission denied` → add the udev rule linked above, then log in again.
@@ -118,7 +119,7 @@ Common failures:
 
 Outputs:
 
-- `$prefix/bin/`: `dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_pack`, `dx_open_prof` and `dxcc`.
+- `$prefix/bin/`: `dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_rnnt`, `dx_open_pack`, `dx_open_prof` and `dxcc`.
 - Runtime build: `target/release/` here (`--target-dir`; without it, a temporary directory that `install.sh` removes on exit). Compiler build: `compiler/target/release/`, or `$CARGO_TARGET_DIR/release/` when that is set.
 - Crates: `~/.cargo/registry`, or `$CARGO_HOME/registry` when that is set.
 - `make quickstart` and `run-llm.sh` work in `mktemp -d` directories under `${TMPDIR:-/tmp}` and delete them on exit.
