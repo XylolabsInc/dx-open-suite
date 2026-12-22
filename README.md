@@ -64,7 +64,7 @@ rustc --version            # rustc 1.100.0 or newer (rust-version in runtime/run
 cc --version | head -n 1   # any C compiler
 make --version | head -n 1 # GNU Make
 df -Pk . | awk 'NR==2 {print ($4 >= 4194304) ? "disk-ok" : "need 4 GiB"}'   # disk-ok
-lspci -nn -d 1ff4:0100     # needs the device: one line per DX-M1
+lspci -nn -d 1ff4:         # needs the device: one line per DX-M1
 uname -r                   # needs the device: 6.12 or newer, with headers and dkms installed
 ```
 
