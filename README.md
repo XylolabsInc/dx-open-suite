@@ -23,7 +23,7 @@ submodules and builds and installs them together:
 | Path | Repository | Contents | License |
 | --- | --- | --- | --- |
 | `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open` 3.2.2 DKMS kernel driver, Thunderbolt/USB4 setup | GPL-2.0-only / Apache-2.0 |
-| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime and tools (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof`), C and Python bindings | Apache-2.0 |
+| `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime and tools (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_pack`, `dx_open_prof`), C and Python bindings | Apache-2.0 |
 | `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | `dxcc`, an ONNX and LLM-block compiler to DXNN v9 with a host simulator | Apache-2.0 |
 
 This repository also has a benchmark harness against DEEPX's DX-RT
@@ -96,7 +96,7 @@ Common failures:
 
 Outputs:
 
-- `$prefix/bin/`: `dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof` and `dxcc`.
+- `$prefix/bin/`: `dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_pack`, `dx_open_prof` and `dxcc`.
 - Runtime build: `target/release/` here (`--target-dir`; without it, a temporary directory that `install.sh` removes on exit). Compiler build: `compiler/target/release/`, or `$CARGO_TARGET_DIR/release/` when that is set.
 - Crates: `~/.cargo/registry`, or `$CARGO_HOME/registry` when that is set.
 - `make quickstart` and `run-llm.sh` work in `mktemp -d` directories under `${TMPDIR:-/tmp}` and delete them on exit.
@@ -162,6 +162,8 @@ driver, and the vision rows used its Python binding.
 | LFM3-1.7B | decode, tokens/s | driver + runtime, same DXNN | 12.45 | 17.75 | 1.43x |
 | openpilot Super Leicht 2 | 1 stream, FPS | driver + runtime, same DXNN | 79.55 | 98.46 | 1.24x |
 | openpilot Springbock | 1 stream, FPS | driver + runtime, same DXNN | 79.48 | 95.64 | 1.20x |
+| openpilot Springbock | 3 cores, FPS | runtime, same DXNN | 243.00 to 243.19 | 242.18 to 242.38 | 1.00x |
+| openpilot v0.11.2 | 3 cores, FPS | runtime, same DXNN | 335.35 to 336.47 | 336.76 to 336.92 | 1.00x |
 | MobileNetV2 | 3 cores, FPS | `dxcc cnn` + runtime | 3,479.4 to 3,488.5 | 4,001.4 to 4,002.1 | 1.15x |
 | ResNet-50 | 3 cores, FPS | `dxcc cnn` + runtime | 1,048.3 to 1,077.0 | 1,159.9 to 1,163.4 | 1.08x to 1.11x |
 | Qwen3-0.6B | decode, tokens/s | `dxcc` fused graphs, same runtime | 35.8 | 39.4 | 1.10x |
