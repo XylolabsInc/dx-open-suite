@@ -211,6 +211,8 @@ and [docs/results.md](https://github.com/XylolabsInc/dx-open-suite/blob/main/doc
 ## Documentation
 
 - [Getting started](docs/getting-started.md): driver, a compiled model on the card, an LLM run
+- [Weight-width study](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/weight-width-study.md) and IP references
+- [Documentation index](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md)
 - [Benchmark method](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/benchmark-method.md), [results](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md) and hardware notes
 - [Licensing](docs/licensing.md)
 
