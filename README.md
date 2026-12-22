@@ -36,9 +36,9 @@ Start Claude Code, Codex, Gemini CLI or another coding agent in an empty folder 
 
 ```text
 Set up https://github.com/XylolabsInc/dx-open-suite for me.
-1. Read its README.md and AGENTS.md, then follow "Quickstart (for agents)" in the README.
+1. Read its README.md and AGENTS.md on GitHub first; the quickstart clones the repository itself.
 2. Run the prerequisite checks and tell me what is missing before you install anything.
-3. Follow the quickstart with the release it names: clone it with its submodules.
+3. Follow "Quickstart (for agents)" in the README with the release it names: clone it with its submodules.
 4. Run the smoke test. It should end with:
    dxcc quickstart PASS
 5. Show me the real output, say whether it matches, and list what you installed and where.
@@ -50,7 +50,7 @@ Then ask for what you need, for example:
 - "Run make doctor and explain what is missing before I can use my card."
 - "Run Qwen3-0.6B on my DX-M1 and report tokens/s."
 
-Building and the smoke test need no card and no root. `make install-driver` needs both, and the agent asks first. [AGENTS.md](AGENTS.md) has the build, test and safety rules for working on the code.
+Building and the smoke test need no card and no root. `make install-driver` needs both, and the agent asks first. While cloning a release, git may warn that the tag "is not a commit"; that is harmless. [AGENTS.md](AGENTS.md) has the rules for working on the code.
 
 ## Quickstart (for agents)
 
