@@ -68,13 +68,13 @@ lspci -nn -d 1ff4:0100     # needs the device: one line per DX-M1
 uname -r                   # needs the device: 6.12 or newer, with headers and dkms installed
 ```
 
-Install the `v0.1.1` release. The clone pins each submodule's commit, and
+Install the `v0.2.0` release. The clone pins each submodule's commit, and
 `cargo fetch --locked` stops if a `Cargo.lock` no longer matches its manifest,
 so `install.sh` builds the locked versions. On a host where other jobs share
 `~/.cargo`, the `CARGO_HOME` line gives this job its own Cargo cache:
 
 ```sh
-git clone --branch v0.1.1 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
+git clone --branch v0.2.0 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
 cd dx-open-suite
 git submodule status       # compiler, driver, runtime; no line starts with - or +
 export CARGO_HOME="$(mktemp -d)"   # shared hosts only
@@ -83,7 +83,7 @@ cargo fetch --locked --manifest-path compiler/Cargo.toml
 prefix="$HOME/.local"      # any writable directory
 ./scripts/install.sh --prefix "$prefix" --target-dir "$PWD/target" --skip-test
 export PATH="$prefix/bin:$PATH"
-dxcc --version             # dxcc 0.1.2
+dxcc --version             # dxcc 0.2.0
 ```
 
 Smoke test, no card. It compiles a generated ONNX model and compares the
