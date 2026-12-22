@@ -103,7 +103,7 @@ dx_open_rt --info          # firmware version (2.7.6 is the tested one) and devi
 dx_open_rt --caps          # execution ABI limits
 python3 -m venv ~/.venvs/dx
 . ~/.venvs/dx/bin/activate
-pip install huggingface-hub tokenizers
+pip install huggingface-hub "tokenizers<1"
 ./runtime/scripts/run-llm.sh --model Xylolabs/Qwen3-0.6B-DEEPX --prompt "The capital of France is" --max-new 32
 ```
 

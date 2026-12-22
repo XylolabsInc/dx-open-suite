@@ -100,7 +100,7 @@ environment (on Debian and Ubuntu, install `python3-venv` first):
 ```sh
 python3 -m venv ~/.venvs/dx
 . ~/.venvs/dx/bin/activate
-pip install huggingface-hub tokenizers
+pip install huggingface-hub "tokenizers<1"
 ./runtime/scripts/run-llm.sh --model Xylolabs/LFM3-1.7B-DEEPX --prompt "Explain DMA briefly." --max-new 64
 ```
 
