@@ -14,6 +14,7 @@ import importlib.util
 import inspect
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -176,13 +177,30 @@ def project_repo_id(name: str, org: str) -> str:
     return f"{org}/{repo_id.split('/', 1)[1]}"
 
 
-def build_project(name: str, out_root: Path, commit: str, org: str = "Xylolabs") -> Path:
+def release_version() -> tuple[str, bool]:
+    """Return the version to stamp and whether HEAD is a clean checkout of a release tag."""
+
+    def git(*args: str) -> str:
+        return subprocess.run(["git", *args], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+
+    tags = git("tag", "--points-at", "HEAD", "--list", "v[0-9]*", "--sort=-v:refname").splitlines()
+    if tags and not git("status", "--porcelain"):
+        return tags[0], True
+    return "dev", False
+
+
+def version_slug(version: str) -> str:
+    """Turn a release tag into an identifier part: v0.1.2 -> v0_1_2."""
+    return re.sub(r"[^0-9A-Za-z]+", "_", version)
+
+
+def build_project(name: str, out_root: Path, version: str, org: str = "Xylolabs") -> Path:
     if name not in PROJECTS:
         raise ValueError(f"Unknown project {name!r}; expected one of {PROJECTS}")
     module = name.replace("-", "_")
-    short = commit[:7]
+    slug = version_slug(version)
     repo_id = project_repo_id(name, org)
-    mod_id = f"_{module}_cpu_{short}"
+    mod_id = f"_{module}_cpu_{slug}"
     src_hub = HUB / name
     src_pkg = src_hub / "torch-ext" / module
 
@@ -199,7 +217,7 @@ def build_project(name: str, out_root: Path, commit: str, org: str = "Xylolabs")
         target.parent.mkdir(parents=True, exist_ok=True)
         shutil.copy2(p, target)
 
-    (variant / "_ops.py").write_text(make_ops_py(module, short), encoding="utf-8")
+    (variant / "_ops.py").write_text(make_ops_py(module, slug), encoding="utf-8")
     syms = make_symbols_json(variant, mod_id)
     (variant / "symbols.json").write_text(json.dumps(syms, indent=2) + "\n", encoding="utf-8")
 
@@ -249,13 +267,12 @@ def build_project(name: str, out_root: Path, commit: str, org: str = "Xylolabs")
     return dst
 
 
-def upload_project(name: str, staged: Path, commit: str, org: str = "Xylolabs", token: str | None = None) -> dict:
+def upload_project(name: str, staged: Path, version: str, org: str = "Xylolabs", token: str | None = None) -> dict:
     from huggingface_hub import HfApi
 
     prune_bytecode(staged)
     assert_no_bytecode(staged)
     repo_id = project_repo_id(name, org)
-    short = commit[:7]
     api = HfApi(token=token)
     api.create_repo(repo_id=repo_id, repo_type="kernel", private=False, exist_ok=True)
 
@@ -273,7 +290,7 @@ def upload_project(name: str, staged: Path, commit: str, org: str = "Xylolabs", 
         folder_path=str(main_stage),
         revision="main",
         ignore_patterns=IGNORE_PATTERNS,
-        commit_message=f"Update {name} card for dx-open-suite {short}",
+        commit_message=f"Update {name} card for dx-open-suite {version}",
     )
     api.create_branch(repo_id=repo_id, branch="v1", repo_type="kernel", exist_ok=True)
     c_v1 = api.upload_folder(
@@ -283,7 +300,7 @@ def upload_project(name: str, staged: Path, commit: str, org: str = "Xylolabs", 
         revision="v1",
         delete_patterns=["build/**"],
         ignore_patterns=IGNORE_PATTERNS,
-        commit_message=f"Publish {name} v1 from dx-open-suite {short}",
+        commit_message=f"Publish {name} v1 from dx-open-suite {version}",
     )
     shutil.rmtree(main_stage)
 
@@ -308,13 +325,15 @@ def main(argv: list[str] | None = None) -> int:
     ap.add_argument("--dry-run", action="store_true", help="Build and stage locally without uploading")
     args = ap.parse_args(argv)
 
-    commit = subprocess.run(["git", "rev-parse", "HEAD"], cwd=ROOT, capture_output=True, text=True, check=True).stdout.strip()
+    version, released = release_version()
+    if args.publish and not args.dry_run and not released:
+        ap.error("--publish needs a clean checkout of a release tag (git checkout vX.Y.Z)")
     out_root = Path(args.out)
     out_root.mkdir(parents=True, exist_ok=True)
     for name in args.projects:
-        staged = build_project(name, out_root, commit, org=args.org)
+        staged = build_project(name, out_root, version, org=args.org)
         if args.publish and not args.dry_run:
-            res = upload_project(name, staged, commit, org=args.org)
+            res = upload_project(name, staged, version, org=args.org)
             print(f"published {project_repo_id(name, args.org)}: main={res['main']} v1={res['v1']}")
         else:
             print(f"staged {project_repo_id(name, args.org)} -> {staged} (0 bytecode files)")
