@@ -162,6 +162,8 @@ driver, and the vision rows used its Python binding.
 | LFM3-1.7B | decode, tokens/s | driver + runtime, same DXNN | 12.45 | 17.75 | 1.43x |
 | openpilot Super Leicht 2 | 1 stream, FPS | driver + runtime, same DXNN | 79.55 | 98.46 | 1.24x |
 | openpilot Springbock | 1 stream, FPS | driver + runtime, same DXNN | 79.48 | 95.64 | 1.20x |
+| openpilot Springbock | 3 cores, FPS | runtime, same DXNN | 243.00 to 243.19 | 242.18 to 242.38 | 1.00x |
+| openpilot v0.11.2 | 3 cores, FPS | runtime, same DXNN | 335.35 to 336.47 | 336.76 to 336.92 | 1.00x |
 | MobileNetV2 | 3 cores, FPS | `dxcc cnn` + runtime | 3,479.4 to 3,488.5 | 4,001.4 to 4,002.1 | 1.15x |
 | ResNet-50 | 3 cores, FPS | `dxcc cnn` + runtime | 1,048.3 to 1,077.0 | 1,159.9 to 1,163.4 | 1.08x to 1.11x |
 | Qwen3-0.6B | decode, tokens/s | `dxcc` fused graphs, same runtime | 35.8 | 39.4 | 1.10x |
