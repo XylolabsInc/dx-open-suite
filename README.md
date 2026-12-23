@@ -30,103 +30,7 @@ This repository also has a benchmark harness against DEEPX's DX-RT
 ([`bench/`](bench/README.md)), Hugging Face Kernel Hub packages
 ([`hub/`](hub/README.md)) and DX-M1 hardware notes ([`docs/`](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md)).
 
-## How to start with agents
-
-Start Claude Code, Codex, Antigravity or another coding agent in an empty folder and paste this:
-
-```text
-Set up https://github.com/XylolabsInc/dx-open-suite for me.
-1. Read its README.md and AGENTS.md on GitHub first; the quickstart clones the repository itself.
-2. Run the prerequisite checks and tell me what is missing before you install anything.
-3. Follow "Quickstart (for agents)" in the README with the release it names: clone it with its submodules.
-4. Run the smoke test. It should end with:
-   dxcc quickstart PASS
-5. Show me the real output, say whether it matches, and list what you installed and where.
-Ask me before you use sudo, install or load a driver, or open a card.
-```
-
-Then ask for what you need, for example:
-
-- "Run make doctor and explain what is missing before I can use my card."
-- "Run Qwen3-0.6B on my DX-M1 and report tokens/s."
-
-Building and the smoke test need no card and no root. `make install-driver` needs both, and the agent asks first. While cloning a release, git may warn that the tag "is not a commit"; that is harmless. [AGENTS.md](AGENTS.md) has the rules for working on the code.
-
-## Quickstart (for agents)
-
-Prerequisites. Lines marked "needs the device" matter only on the host with
-the card:
-
-```sh
-uname -sm                  # Linux x86_64; Darwin builds the runtime and compiler from source for host-only work
-grep -qw avx2 /proc/cpuinfo && grep -qw fma /proc/cpuinfo && echo avx2-fma-ok   # avx2-fma-ok (Linux x86_64 runtime)
-rustc --version            # rustc 1.100.0 or newer (rust-version in runtime/runtime/Cargo.toml)
-cc --version | head -n 1   # any C compiler
-make --version | head -n 1 # GNU Make
-df -Pk . | awk 'NR==2 {print ($4 >= 4194304) ? "disk-ok" : "need 4 GiB"}'   # disk-ok
-lspci -nn -d 1ff4:         # needs the device: one line per DX-M1
-uname -r                   # needs the device: 6.12 or newer, with headers and dkms installed
-```
-
-Install the `v0.2.2` release. The clone pins each submodule's commit, and
-`cargo fetch --locked` stops if a `Cargo.lock` no longer matches its manifest,
-so `install.sh` builds the locked versions. On a host where other jobs share
-`~/.cargo`, the `CARGO_HOME` line gives this job its own Cargo cache:
-
-```sh
-git clone --branch v0.2.2 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
-cd dx-open-suite
-git submodule status       # compiler, driver, runtime; no line starts with - or +
-export CARGO_HOME="$(mktemp -d)"   # shared hosts only
-cargo fetch --locked --manifest-path runtime/runtime/Cargo.toml
-cargo fetch --locked --manifest-path compiler/Cargo.toml
-prefix="$HOME/.local"      # any writable directory
-./scripts/install.sh --prefix "$prefix" --target-dir "$PWD/target" --skip-test
-export PATH="$prefix/bin:$PATH"
-dxcc --version             # dxcc 0.2.1 and the commit
-```
-
-Smoke test, no card. It compiles a generated ONNX model and compares the
-simulator with FP32:
-
-```sh
-make quickstart            # exits 0; last line: dxcc quickstart PASS
-```
-
-Needs the device. Stop every program that uses the card first. Non-root users
-also need the [udev rule](https://github.com/XylolabsInc/dx-open-driver#device-permissions):
-
-```sh
-make install-driver        # sudo; fetches DEEPX's v2.7.0 driver source unless DX_SOURCE points at a copy
-make doctor                # toolchain, binaries, DKMS entry, modules and /dev/dxrt*; never fails
-dx_open_rt --info          # firmware version (2.7.6 is the tested one) and device memory
-dx_open_rt --caps          # execution ABI limits
-python3 -m venv ~/.venvs/dx
-. ~/.venvs/dx/bin/activate
-pip install huggingface-hub "tokenizers<1"
-./runtime/scripts/run-llm.sh --model Xylolabs/Qwen3-0.6B-DEEPX --prompt "The capital of France is" --max-new 32
-```
-
-Common failures:
-
-- `requires rustc 1.100` → `rustup update stable`.
-- `needs to be updated but --locked was passed` → a submodule is off its pinned commit or a manifest was edited; `git submodule update --init --recursive` restores the pins.
-- `the dx-open-runtime tools need AVX2 and FMA` → a `RUSTFLAGS` variable replaced the runtime's own setting, or `cargo` ran outside `runtime/`. Unset it, or set `RUSTFLAGS="-C target-cpu=x86-64-v3"`.
-- `dxcc not found. Run ./scripts/install.sh first.` → `export PATH="$prefix/bin:$PATH"`.
-- `dx_open_rt: /dev/dxrt0: No such file or directory` → the driver is not loaded; run `make install-driver`, then `make doctor`.
-- `dx_open_rt: /dev/dxrt0: Permission denied` → add the udev rule linked above, then log in again.
-- `dx_open_rt: lock /dev/dxrt0: Resource temporarily unavailable` → another process holds the card; `sudo fuser /dev/dxrt0` names it.
-
-Outputs:
-
-- `$prefix/bin/`: `dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_rnnt`, `dx_open_pack`, `dx_open_prof` and `dxcc`.
-- Runtime build: `target/release/` here (`--target-dir`; without it, a temporary directory that `install.sh` removes on exit). Compiler build: `compiler/target/release/`, or `$CARGO_TARGET_DIR/release/` when that is set.
-- Crates: `~/.cargo/registry`, or `$CARGO_HOME/registry` when that is set.
-- `make quickstart` and `run-llm.sh` work in `mktemp -d` directories under `${TMPDIR:-/tmp}` and delete them on exit.
-- `run-llm.sh` downloads models to `~/.cache/dx-open/<org>__<model>` (`--cache-dir` or `DX_CACHE_DIR` changes it).
-- `make build-driver` writes the modules to `DRIVER_OUT` (default `/tmp/dxm1-open-build`).
-
-### Slow start (for humans)
+## Quickstart
 
 The suite pins the driver, runtime and compiler as submodules, so one checkout
 builds a matching set. The runtime and compiler build on Linux and macOS and
@@ -134,9 +38,11 @@ run their host tools without a card; the driver and model runs need a DX-M1 on
 Linux 6.12 or newer.
 
 1. Without a checkout, `curl -fsSL https://raw.githubusercontent.com/XylolabsInc/dx-open-suite/main/scripts/install.sh | bash -s -- --prebuilt` installs the latest Linux x86-64 runtime and compiler releases in `~/.local/bin` after checking their SHA-256 sums, then compiles a test model. `dx_open_prof demo` prints a profile of a synthetic trace.
-2. From a clone, `./scripts/install.sh` builds both from source and runs the compiler smoke test. `--help` lists the options.
+2. From a clone (`git clone --branch v0.2.2 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git`), `./scripts/install.sh` builds both from source and runs the compiler smoke test. `--help` lists the options.
 3. `make install-driver` installs the DKMS driver with `sudo`, and `make doctor` reports what is still missing.
 4. [Getting started](docs/getting-started.md) walks through the install, a compiled model on the card and an LLM run. The [driver](https://github.com/XylolabsInc/dx-open-driver), [runtime](https://github.com/XylolabsInc/dx-open-runtime) and [compiler](https://github.com/XylolabsInc/dx-open-compiler) READMEs cover each part.
+
+[docs/agent-quickstart.md](docs/agent-quickstart.md) has a prompt for coding agents, the host checks and the common failures.
 
 ## Make targets
 
