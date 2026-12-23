@@ -121,7 +121,7 @@ and [docs/results.md](https://github.com/XylolabsInc/dx-open-suite/blob/main/doc
 - [DX-M1 wiki](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/wiki/README.md): the chip in short articles
 - [Weight-width study](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/weight-width-study.md) and IP references
 - [Documentation index](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md)
-- [Benchmark method](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/benchmark-method.md), [results](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md) and hardware notes
+- [Benchmark method](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/benchmark-method.md) and [results](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md)
 - [Licensing](docs/licensing.md)
 
 ## License
