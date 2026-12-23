@@ -30,19 +30,50 @@ This repository also has a benchmark harness against DEEPX's DX-RT
 ([`bench/`](bench/README.md)), Hugging Face Kernel Hub packages
 ([`hub/`](hub/README.md)) and DX-M1 hardware notes ([`docs/`](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md)).
 
-## Quickstart
+## Quickstart for humans
 
-The suite pins the driver, runtime and compiler as submodules, so one checkout
-builds a matching set. The runtime and compiler build on Linux and macOS and
-run their host tools without a card; the driver and model runs need a DX-M1 on
-Linux 6.12 or newer.
+On Linux x86-64 you need curl, tar and a CPU with AVX2 and FMA. This installs the runtime and compiler in `~/.local/bin`, compiles a test model and checks it on a simulated DX-M1:
 
-1. Without a checkout, `curl -fsSL https://raw.githubusercontent.com/XylolabsInc/dx-open-suite/main/scripts/install.sh | bash -s -- --prebuilt` installs the latest Linux x86-64 runtime and compiler releases in `~/.local/bin` after checking their SHA-256 sums, then compiles a test model. `dx_open_prof demo` prints a profile of a synthetic trace.
-2. From a clone (`git clone --branch v0.2.2 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git`), `./scripts/install.sh` builds both from source and runs the compiler smoke test. `--help` lists the options.
-3. `make install-driver` installs the DKMS driver with `sudo`, and `make doctor` reports what is still missing.
-4. [Getting started](docs/getting-started.md) walks through the install, a compiled model on the card and an LLM run. The [driver](https://github.com/XylolabsInc/dx-open-driver), [runtime](https://github.com/XylolabsInc/dx-open-runtime) and [compiler](https://github.com/XylolabsInc/dx-open-compiler) READMEs cover each part.
+```sh
+curl -fsSL https://raw.githubusercontent.com/XylolabsInc/dx-open-suite/main/scripts/install.sh | bash -s -- --prebuilt
+export PATH="$HOME/.local/bin:$PATH"
+```
 
-[docs/agent-quickstart.md](docs/agent-quickstart.md) has a prompt for coding agents, the host checks and the common failures.
+Near the end it prints four checks:
+
+```text
+sample 0: cos(sim, fp32) 0.999987 rel_rms 5.254e-3
+sample 1: cos(sim, fp32) 0.999992 rel_rms 4.216e-3
+sample 2: cos(sim, fp32) 0.999986 rel_rms 5.264e-3
+sample 3: cos(sim, fp32) 0.999970 rel_rms 7.937e-3
+```
+
+The cosine (`cos(sim, fp32)`) is 1 when the compiled model gives the same output as the float one, and `rel_rms` is the relative error.
+
+With a DX-M1 and Linux 6.12 or newer, stop every program that uses the card, then install the driver. It needs `dkms`, a C compiler, make and your kernel's headers:
+
+```sh
+git clone --branch v0.2.2 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
+cd dx-open-suite
+make install-driver   # asks for sudo
+make doctor           # lists what is still missing
+```
+
+[Getting started](docs/getting-started.md) goes on from there to a compiled model and an LLM on the card. To build the runtime and compiler from source, also on macOS, install Rust 1.100 or newer and a C compiler and run `./scripts/install.sh` in a clone made as above.
+
+## Quickstart for agents
+
+Start Claude Code, Codex or another coding agent in an empty folder and paste this:
+
+```text
+Set up https://github.com/XylolabsInc/dx-open-suite for me.
+Read README.md, AGENTS.md and docs/agent-quickstart.md there first, then follow
+docs/agent-quickstart.md. Show me the real output of the smoke test. It should end with:
+dxcc quickstart PASS
+Ask me before you use sudo, install a driver or open a card.
+```
+
+[docs/agent-quickstart.md](docs/agent-quickstart.md) has the host checks, install steps with fixed versions and fixes for common errors.
 
 ## Make targets
 

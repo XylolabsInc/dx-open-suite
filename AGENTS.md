@@ -7,12 +7,12 @@ Guide for automated agents working across `dx-open-suite`.
 
 ## Workspace map
 
-- `driver/`: `dx-open-driver` (`dxm1-open 3.2.2` DKMS patchset + Thunderbolt/USB4 rules); see `driver/AGENTS.md`.
+- `driver/`: `dx-open-driver` (`dxm1-open 3.2.3` DKMS patchset + Thunderbolt/USB4 rules); see `driver/AGENTS.md`.
 - `runtime/`: `dx-open-runtime` Rust runtime (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof`); see `runtime/AGENTS.md`.
 - `compiler/`: `dx-open-compiler` ONNX/LLM compiler (`dxcc`, `dxcc-sim`); see `compiler/AGENTS.md`.
 - `scripts/install.sh`, `Makefile`: one-command bootstrap, `make doctor`, `make quickstart`, `make bench-test`, `make test`, `make check`.
 - `bench/`: [README.md](bench/README.md) (`bench_vision.py`, `bench_llm.py`, `run_compare.sh`, `reference/*.csv`, `tests/test_bench.py`) comparing `dx_open_rt`/`dx_open_llm` against stock `DX-RT`.
-- `docs/`: [README.md](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md) and [licensing.md](docs/licensing.md).
+- `docs/`: [README.md](docs/README.md) and [licensing.md](docs/licensing.md).
 
 ## Standard commands
 
