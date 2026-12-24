@@ -14,7 +14,7 @@
   <a href="LICENSE"><img src="https://img.shields.io/badge/license-Apache--2.0-555555" alt="Apache-2.0 license"></a>
   <img src="https://img.shields.io/badge/language-Rust-007ec6" alt="Language Rust">
   <a href="https://huggingface.co/collections/Xylolabs/deepx-npu-6b1e5fb272765c22db796cf5"><img src="https://img.shields.io/badge/Hugging%20Face-collection-ffbf00" alt="Hugging Face collection"></a>
-  <a href="https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
+  <a href="docs/README.md"><img src="https://img.shields.io/badge/docs-read-007ec6" alt="Documentation"></a>
 </p>
 
 Our open software stack for the DEEPX DX-M1 NPU: a Linux driver, a runtime and
@@ -22,7 +22,7 @@ a compiler, pinned here as submodules and built and installed together.
 
 This repository also has a benchmark harness against DEEPX's DX-RT
 ([`bench/`](bench/README.md)), Hugging Face Kernel Hub packages
-([`hub/`](hub/README.md)) and DX-M1 hardware notes ([`docs/`](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md)).
+([`hub/`](hub/README.md)) and [documentation](docs/README.md).
 
 ## Quickstart with agents
 
@@ -129,7 +129,7 @@ On detectors, our own DX-COM builds on the open runtime run from 0.88x
 (YOLOv5n) to 1.10x (YOLOv8n) of DEEPX's Q-Lite files on DX-RT. Every row, with
 accuracy and conditions:
 [npu-benchmarks](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/stock-vs-ours.md#deepx-dx-m1)
-and [docs/results.md](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md).
+and [docs/results.md](docs/results.md).
 
 ## Kernel Hub packages
 
@@ -146,10 +146,9 @@ and [docs/results.md](https://github.com/XylolabsInc/dx-open-suite/blob/main/doc
 ## Documentation
 
 - [Getting started](docs/getting-started.md): driver, a compiled model on the card, an LLM run
-- [DX-M1 wiki](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/wiki/README.md): the chip in short articles
-- [Weight-width study](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/weight-width-study.md) and IP references
-- [Documentation index](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/README.md)
-- [Benchmark method](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/benchmark-method.md) and [results](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md)
+- [DX-M1](docs/wiki/README.md): DEEPX's data on the chip and its modules
+- [Which weight width to use](docs/weight-width-study.md)
+- [Benchmark method](docs/benchmark-method.md) and [results](docs/results.md)
 - [Licensing](docs/licensing.md)
 
 ## License

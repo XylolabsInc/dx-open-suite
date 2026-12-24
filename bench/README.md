@@ -3,7 +3,7 @@
 
 # DX-M1 comparison benchmark
 
-Run the same `.dxnn` and prepared input tensors through `dx_open_rt` and DEEPX DX-RT 3.5.0 on one DX-M1. Both stacks run batch-one inference with one synchronous request in flight and 10 warmups. The harness alternates run order and records latency, FPS, the model hash, temperatures, clocks, and output parity in CSV, JSON, and Markdown. [Benchmark method](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/benchmark-method.md)
+Runs the same `.dxnn` and input tensors through `dx_open_rt` and DEEPX DX-RT 3.5.0 on one DX-M1, batch one, one request in flight, 10 warmups, in alternating order. Results go to CSV, JSON and Markdown: latency, FPS, model hash, temperatures, clocks and output parity ([method](../docs/benchmark-method.md)).
 
 ## Dry run
 
@@ -63,9 +63,9 @@ python3 bench/bench_llm.py \
 
 ## Reference rows
 
-`--name` (or `--vision-name` in the wrapper) selects rows by model name, ignoring case, punctuation, and any `org/` prefix. Reports list every matching row. When a row is marked `comparable=yes`, they also give this run's ours throughput divided by the recorded ours value. `--reference FILE` points at another CSV, and `--no-reference` drops the section.
+`--name` (or `--vision-name` in the wrapper) selects recorded rows by model name, ignoring case, punctuation and any `org/` prefix. For rows marked `comparable=yes` the report also gives this run's throughput divided by the recorded one. `--reference FILE` points at another CSV, and `--no-reference` drops the section.
 
-The tables preserve the versions and conditions of the recorded runs. `same-file` rows used the same DXNN on both stacks. `results` rows used each stack's own build or a published figure. Speedup is open-stack FPS or decode speed divided by the vendor value. [Suite results](https://github.com/XylolabsInc/dx-open-suite/blob/main/docs/results.md)
+`same-file` rows used the same DXNN on both stacks, `results` rows each stack's own build or a published figure.
 
 ### Same file on both stacks (2026-12-14, driver 3.0.0)
 

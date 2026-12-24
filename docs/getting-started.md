@@ -3,11 +3,7 @@
 
 # Getting started
 
-This guide starts from a fresh checkout on a Linux host with a DX-M1. You
-compile a model with `dxcc`, run it on the card, compare the result with the
-simulator, and then run an LLM. Step 1 and the first half of step 3 work
-without a card. Agents can take the exact commands and expected output from
-the [agent quickstart](agent-quickstart.md) instead.
+Step 1 and the first half of step 3 work without a card.
 
 ## 1. Build and install the tools
 
@@ -76,9 +72,8 @@ input x FLOAT32 shape=1x64x1x1 bytes=256
 output y FLOAT32 shape=1x64x1x1 bytes=256
 ```
 
-Now run the four frames on the card and compare the card's output with the
-simulator. The `python3` line needs NumPy (`pip install numpy` in a virtual
-environment, such as the one step 4 creates):
+Run the four frames on the card and compare its output with the simulator. The
+`python3` line needs NumPy (`pip install numpy` in a virtual environment):
 
 ```sh
 dx_open_rt --model linear.dxnn --inputs inputs --outputs outputs --frames 4
