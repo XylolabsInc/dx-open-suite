@@ -10,9 +10,9 @@ tags:
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg">
-    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
+    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/Xylolabs/packed-linear-DEEPX/resolve/main/assets/xylolabs-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/Xylolabs/packed-linear-DEEPX/resolve/main/assets/xylolabs-lockup.svg">
+    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/Xylolabs/packed-linear-DEEPX/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
   </picture>
   <h1>packed-linear-DEEPX</h1>
 </div>
@@ -25,8 +25,8 @@ Compile and run a linear projection for DEEPX DX-M1. The package uses [dx-open-c
 import torch
 from kernels import get_kernel
 
-repo = "{{ repo_id }}"
-op = get_kernel(repo, version={{ version }}, backend="cpu", trust_remote_code=[repo])
+repo = "Xylolabs/packed-linear-DEEPX"
+op = get_kernel(repo, version=1, backend="cpu", trust_remote_code=[repo])
 with op.prepare_weight(torch.randn(256, 256) * 0.05, bits=6, quant="mse") as weight:
     y = op.linear(torch.randn(4, 256) * 0.25, weight, backend="sim")
 ```

@@ -9,9 +9,9 @@ tags:
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg">
-    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
+    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/Xylolabs/host-simd-DEEPX/resolve/main/assets/xylolabs-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/Xylolabs/host-simd-DEEPX/resolve/main/assets/xylolabs-lockup.svg">
+    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/Xylolabs/host-simd-DEEPX/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
   </picture>
   <h1>host-simd-DEEPX</h1>
 </div>
@@ -24,8 +24,8 @@ Run the CPU math used by the fast decode path in [dx-open-runtime](https://githu
 import torch
 from kernels import get_kernel
 
-repo = "{{ repo_id }}"
-op = get_kernel(repo, version={{ version }}, backend="cpu", trust_remote_code=[repo])
+repo = "Xylolabs/host-simd-DEEPX"
+op = get_kernel(repo, version=1, backend="cpu", trust_remote_code=[repo])
 x = op.rms_norm(torch.linspace(-0.5, 0.5, 64))
 q = op.quantize_input(x)
 packed = op.pack_weight_rows(torch.zeros(2, 64, dtype=torch.int8), bits=4)

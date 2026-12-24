@@ -10,9 +10,9 @@ tags:
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg">
-    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
+    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/Xylolabs/cnn-fused-DEEPX/resolve/main/assets/xylolabs-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/Xylolabs/cnn-fused-DEEPX/resolve/main/assets/xylolabs-lockup.svg">
+    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/Xylolabs/cnn-fused-DEEPX/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
   </picture>
   <h1>cnn-fused-DEEPX</h1>
 </div>
@@ -25,8 +25,8 @@ Compile an ONNX CNN to an INT8 DXNN graph for DEEPX DX-M1. This package wraps CN
 import torch
 from kernels import get_kernel
 
-repo = "{{ repo_id }}"
-op = get_kernel(repo, version={{ version }}, backend="cpu", trust_remote_code=[repo])
+repo = "Xylolabs/cnn-fused-DEEPX"
+op = get_kernel(repo, version=1, backend="cpu", trust_remote_code=[repo])
 cnn = op.compile_onnx(
     "resnet50.onnx",
     calib=torch.randn(8, 3, 224, 224),

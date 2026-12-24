@@ -10,9 +10,9 @@ tags:
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg">
-    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
+    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/Xylolabs/fused-ffn-DEEPX/resolve/main/assets/xylolabs-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/Xylolabs/fused-ffn-DEEPX/resolve/main/assets/xylolabs-lockup.svg">
+    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/Xylolabs/fused-ffn-DEEPX/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
   </picture>
   <h1>fused-ffn-DEEPX</h1>
 </div>
@@ -25,8 +25,8 @@ Compile the gate, up, and down projections of a SwiGLU FFN into one DXNN graph f
 import torch
 from kernels import get_kernel
 
-repo = "{{ repo_id }}"
-op = get_kernel(repo, version={{ version }}, backend="cpu", trust_remote_code=[repo])
+repo = "Xylolabs/fused-ffn-DEEPX"
+op = get_kernel(repo, version=1, backend="cpu", trust_remote_code=[repo])
 gate, up = (torch.randn(256, 128) * 0.05 for _ in range(2))
 down = torch.randn(128, 256) * 0.05
 ffn = op.prepare_ffn(gate, up, down, bits=6, device_split=True)

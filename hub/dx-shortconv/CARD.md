@@ -10,9 +10,9 @@ tags:
 
 <div align="center">
   <picture>
-    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup-dark.svg">
-    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg">
-    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/{{ repo_id }}/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
+    <source media="(prefers-color-scheme: dark)" srcset="https://huggingface.co/kernels/Xylolabs/shortconv-DEEPX/resolve/main/assets/xylolabs-lockup-dark.svg">
+    <source media="(prefers-color-scheme: light)" srcset="https://huggingface.co/kernels/Xylolabs/shortconv-DEEPX/resolve/main/assets/xylolabs-lockup.svg">
+    <img class="mx-auto" alt="Xylolabs" src="https://huggingface.co/kernels/Xylolabs/shortconv-DEEPX/resolve/main/assets/xylolabs-lockup.svg" width="256" height="40">
   </picture>
   <h1>shortconv-DEEPX</h1>
 </div>
@@ -25,8 +25,8 @@ Run one LFM3 ShortConv step and return the projected output and newest history r
 import torch
 from kernels import get_kernel
 
-repo = "{{ repo_id }}"
-op = get_kernel(repo, version={{ version }}, backend="cpu", trust_remote_code=[repo])
+repo = "Xylolabs/shortconv-DEEPX"
+op = get_kernel(repo, version=1, backend="cpu", trust_remote_code=[repo])
 conv = op.prepare_shortconv(
     torch.randn(384, 128) * 0.05,
     torch.randn(128, 128) * 0.05,
