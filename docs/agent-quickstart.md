@@ -78,7 +78,7 @@ also need the [udev rule](https://github.com/XylolabsInc/dx-open-driver#device-p
 ```sh
 make install-driver        # sudo; fetches DEEPX's v2.7.0 driver source unless DX_SOURCE points at a copy
 make doctor                # toolchain, binaries, DKMS entry, modules and /dev/dxrt*; never fails
-dx_open_rt --info          # firmware version (2.7.6 is the tested one) and device memory
+dx_open_rt --info          # firmware version (2.7.6 and 2.8.1 are tested) and device memory
 dx_open_rt --caps          # execution ABI limits
 python3 -m venv ~/.venvs/dx
 . ~/.venvs/dx/bin/activate
