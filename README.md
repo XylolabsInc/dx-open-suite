@@ -95,9 +95,10 @@ bash bench/run_compare.sh --mode all --mock --output-dir /tmp/dx-bench-mock
 ```
 
 On a DX-M1, `Xylolabs/Qwen3-0.6B-DEEPX` from the Hugging Face collection
-decodes 42.26 tokens per second, and a build with fused `dxcc` graphs reaches
-46.43, both with a 128-token prompt and 128 greedy tokens on driver 3.2.2
-([DX-M1 results](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md)).
+decodes 42.28 tokens per second. A build with fused `dxcc` graphs, which isn't
+published, reached 46.43. Both ran with a 128-token prompt and 128 greedy tokens
+on driver 3.2.2
+([data](https://github.com/XylolabsInc/npu-benchmarks/blob/main/data/deepx-dx-m1-open-runtime.csv)).
 
 ## Compared with DEEPX's stack
 
