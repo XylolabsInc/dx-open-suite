@@ -56,7 +56,7 @@ With a DX-M1 and Linux 6.12 or newer, stop every program that uses the card, the
 
 ```sh
 sudo apt update && sudo apt install -y git dkms build-essential "linux-headers-$(uname -r)"
-git clone --branch v0.2.2 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
+git clone --branch v0.3.0 --recurse-submodules https://github.com/XylolabsInc/dx-open-suite.git
 cd dx-open-suite
 make install-driver   # asks for sudo
 make doctor           # shows the driver and the card; rustc and cargo may be missing
