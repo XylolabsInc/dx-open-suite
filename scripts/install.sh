@@ -29,7 +29,8 @@ Options:
   --prebuilt        Download prebuilt Linux x86_64 release tarballs (no Rust toolchain or git clone needed)
   --prefix DIR      Install prefix for dx_open_* and dxcc (default: \$HOME/.local)
   --target-dir DIR  Cargo target directory for runtime source build (default: a new directory under \$TMPDIR or /tmp, removed on exit)
-  --with-driver     Also install dxm1-open DKMS driver via sudo (auto-fetches v2.7.0 if DX_SOURCE unset)
+  --with-driver     Also install dxm1-open DKMS driver via sudo (with Secure Boot on, enroll the DKMS key first:
+                    https://github.com/XylolabsInc/dx-open-driver#secure-boot)
   --thunderbolt     With --with-driver, also install Thunderbolt/USB4 udev rules
   --with-python     Also build and install the dx_open Python wheel (source build, requires maturin)
   --skip-test       Skip post-install compiler quickstart smoke
@@ -121,7 +122,7 @@ if [[ $PREBUILT -eq 1 ]]; then
         if [[ -n "$HERE" && -f "$HERE/driver/install.sh" ]]; then
             DRV_FLAGS=()
             if [[ $WITH_TB -eq 1 ]]; then DRV_FLAGS+=(--thunderbolt); fi
-            sudo env DX_SOURCE="${DX_SOURCE:-}" bash "$HERE/driver/install.sh" "${DRV_FLAGS[@]}"
+            sudo bash "$HERE/driver/install.sh" "${DRV_FLAGS[@]}"
         else
             echo "--with-driver requires a local checkout. Clone https://github.com/XylolabsInc/dx-open-driver and run sudo ./install.sh." >&2
             exit 1
@@ -160,7 +161,7 @@ else
     if [[ $WITH_DRIVER -eq 1 ]]; then
         DRV_FLAGS=()
         if [[ $WITH_TB -eq 1 ]]; then DRV_FLAGS+=(--thunderbolt); fi
-        sudo env DX_SOURCE="${DX_SOURCE:-}" bash "$HERE/driver/install.sh" "${DRV_FLAGS[@]}"
+        sudo bash "$HERE/driver/install.sh" "${DRV_FLAGS[@]}"
     fi
 
     if [[ $SKIP_TEST -eq 0 ]]; then

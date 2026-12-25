@@ -73,10 +73,14 @@ make quickstart            # exits 0; last line: dxcc quickstart PASS
 ```
 
 Needs the device. Stop every program that uses the card first. Non-root users
-also need the [udev rule](https://github.com/XylolabsInc/dx-open-driver#device-permissions):
+also need the [udev rule](https://github.com/XylolabsInc/dx-open-driver#device-permissions).
+If `mokutil --sb-state` prints `SecureBoot enabled`,
+[enroll the DKMS key](https://github.com/XylolabsInc/dx-open-driver#secure-boot)
+before `make install-driver`. Otherwise the installer unloads the old driver
+and the new one can't load:
 
 ```sh
-make install-driver        # sudo; fetches DEEPX's v2.7.0 driver source unless DX_SOURCE points at a copy
+make install-driver        # sudo; builds the source in driver/, no download
 make doctor                # toolchain, binaries, DKMS entry, modules and /dev/dxrt*; never fails
 dx_open_rt --info          # firmware version (2.7.6 and 2.8.1 are tested) and device memory
 dx_open_rt --caps          # execution ABI limits
@@ -92,7 +96,7 @@ Common failures:
 - `needs to be updated but --locked was passed` → a submodule is off its pinned commit or a manifest was edited; `git submodule update --init --recursive` restores the pins.
 - `the dx-open-runtime tools need AVX2 and FMA` → a `RUSTFLAGS` variable replaced the runtime's own setting, or `cargo` ran outside `runtime/`. Unset it, or set `RUSTFLAGS="-C target-cpu=x86-64-v3"`.
 - `dxcc not found. Run ./scripts/install.sh first.` → `export PATH="$prefix/bin:$PATH"`.
-- `dx_open_rt: /dev/dxrt0: No such file or directory` → the driver is not loaded; run `make install-driver`, then `make doctor`.
+- `dx_open_rt: /dev/dxrt0: No such file or directory` → the driver is not loaded; run `make install-driver`, then `make doctor`. With Secure Boot on, enroll the DKMS key first.
 - `dx_open_rt: /dev/dxrt0: Permission denied` → add the udev rule linked above, then log in again.
 - `dx_open_rt: lock /dev/dxrt0: Resource temporarily unavailable` → another process holds the card; `sudo fuser /dev/dxrt0` names it.
 

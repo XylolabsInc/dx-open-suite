@@ -7,7 +7,7 @@ Guide for automated agents working across `dx-open-suite`.
 
 ## Workspace map
 
-- `driver/`: `dx-open-driver` (`dxm1-open 3.2.3` DKMS patchset + Thunderbolt/USB4 rules); see `driver/AGENTS.md`.
+- `driver/`: `dx-open-driver` (`dxm1-open 3.3.0` driver source with DKMS packaging + Thunderbolt/USB4 rules); see `driver/AGENTS.md`.
 - `runtime/`: `dx-open-runtime` Rust runtime (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof`); see `runtime/AGENTS.md`.
 - `compiler/`: `dx-open-compiler` ONNX/LLM compiler (`dxcc`, `dxcc-sim`); see `compiler/AGENTS.md`.
 - `scripts/install.sh`, `Makefile`: one-command bootstrap, `make doctor`, `make quickstart`, `make bench-test`, `make test`, `make check`.
@@ -18,7 +18,7 @@ Guide for automated agents working across `dx-open-suite`.
 
 ```sh
 ./scripts/install.sh             # init submodules, build/install dx_open_* & dxcc, run compiler smoke
-make install-driver              # DKMS driver install via sudo (auto-fetches v2.7.0 unless DX_SOURCE set)
+make install-driver              # DKMS driver install via sudo, from the source in driver/
 make doctor                      # non-destructive toolchain, binary, and driver status check
 make test && make check          # full release test suite and clippy across runtime and compiler
 ```
@@ -27,5 +27,6 @@ make test && make check          # full release test suite and clippy across run
 
 - Verify changes off-device first (`dxcc validate`, `dxcc check`, `dx_open_pack verify`, `dx_open_pack dry-run`, `dx_open_llm --plan`).
 - Check `fuser /dev/dxrt0` before any driver reload or hardware run; never run concurrent clients on `/dev/dxrt0`.
+- With Secure Boot on (`mokutil --sb-state`), [enroll the DKMS key](https://github.com/XylolabsInc/dx-open-driver#secure-boot) before `make install-driver`. Otherwise the installer unloads the old driver and the new one can't load.
 - On fenced-device `EIO`, close all clients and run `sudo dx_open_rt --recover` rather than `rmmod`/`modprobe`.
 - When pushing a child repo (`driver/`, `runtime/`, or `compiler/`), update and sign the submodule pointer commit in `dx-open-suite` immediately (`git commit -S`).

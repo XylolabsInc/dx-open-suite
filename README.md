@@ -52,7 +52,7 @@ sample 3: cos(sim, fp32) 0.999970 rel_rms 7.937e-3
 
 The cosine (`cos(sim, fp32)`) is 1 when the compiled model gives the same output as the float one, and `rel_rms` is the relative error.
 
-With a DX-M1 and Linux 6.12 or newer, stop every program that uses the card, then install the driver:
+With a DX-M1 and Linux 6.12 or newer, stop every program that uses the card, then install the driver. If Secure Boot is on (`mokutil --sb-state`), [enroll the DKMS key](https://github.com/XylolabsInc/dx-open-driver#secure-boot) first; otherwise the installer unloads the old driver and the new one can't load.
 
 ```sh
 sudo apt update && sudo apt install -y git dkms build-essential "linux-headers-$(uname -r)"
@@ -68,7 +68,7 @@ make doctor           # shows the driver and the card; rustc and cargo may be mi
 
 | Path | Repository | Contents | License |
 | --- | --- | --- | --- |
-| `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open` 3.2.3 DKMS kernel driver, Thunderbolt/USB4 setup | GPL-2.0-only / Apache-2.0 |
+| `driver/` | [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver) | `dxm1-open` 3.3.0 DKMS kernel driver, Thunderbolt/USB4 setup | GPL-2.0-only / Apache-2.0 |
 | `runtime/` | [dx-open-runtime](https://github.com/XylolabsInc/dx-open-runtime) | Rust runtime and tools (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_rnnt`, `dx_open_pack`, `dx_open_prof`), C and Python bindings | Apache-2.0 |
 | `compiler/` | [dx-open-compiler](https://github.com/XylolabsInc/dx-open-compiler) | `dxcc`, an ONNX and LLM-block compiler to DXNN v9 with a host simulator | Apache-2.0 |
 

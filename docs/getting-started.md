@@ -26,7 +26,11 @@ prints the pinned commits; keep it with any result you want to reproduce.
 ## 2. Install the driver
 
 The driver needs Linux 6.12 or newer, headers for the running kernel, `dkms`,
-`git`, `make` and `gcc`. Stop every program that uses the card, then run:
+`make` and `gcc`. Stop every program that uses the card.
+If Secure Boot is on (`mokutil --sb-state`), first
+[enroll the DKMS key](https://github.com/XylolabsInc/dx-open-driver#secure-boot).
+Otherwise the installer unloads the old driver and the new one can't load.
+Then run:
 
 ```sh
 make install-driver
@@ -35,12 +39,10 @@ dx_open_rt --info
 dx_open_rt --caps
 ```
 
-`make install-driver` runs the driver installer with `sudo`. It fetches
-DEEPX's `dx_rt_npu_linux_driver` v2.7.0 and patches it; on a host without
-network access, pass a local checkout with
-`make install-driver DX_SOURCE=/path/to/dx_rt_npu_linux_driver`. `make doctor`
-shows the DKMS entry, the loaded modules and `/dev/dxrt*`. `--info` prints the
-firmware version and device memory, and `--caps` the execution ABI limits.
+`make install-driver` runs the driver installer with `sudo`. It builds the
+source in `driver/`, so it needs no network. `make doctor` shows the DKMS
+entry, the loaded modules and `/dev/dxrt*`. `--info` prints the firmware
+version and device memory, and `--caps` the execution ABI limits.
 
 The device nodes are only accessible to root until you add the
 [udev rule](https://github.com/XylolabsInc/dx-open-driver#device-permissions).

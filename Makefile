@@ -16,8 +16,8 @@ help:
 	@echo "  make update           Pull latest main commits for all submodules"
 	@echo "  make install          Build and install dx_open_* and dxcc into PREFIX/bin ($(PREFIX)/bin)"
 	@echo "  make build            Build runtime (dx_open_rt/llm/vlm/...) and compiler (dxcc) in release mode"
-	@echo "  make build-driver     Build dx_dma.ko and dxrt_driver.ko (DX_SOURCE optional; auto-fetches v2.7.0)"
-	@echo "  make install-driver   Install dxm1-open DKMS driver via sudo (DX_SOURCE optional; auto-fetches v2.7.0)"
+	@echo "  make build-driver     Build dx_dma.ko and dxrt_driver.ko from driver/ into DRIVER_OUT"
+	@echo "  make install-driver   Install dxm1-open DKMS driver via sudo"
 	@echo "  make doctor           Check toolchain, installed binaries, driver status, and /dev/dxrt0"
 	@echo "  make quickstart       Run hardware-free compiler ONNX-to-DXNN smoke"
 	@echo "  make bench-test       Run hardware-free unit tests for bench/ comparison harness"
@@ -41,11 +41,11 @@ build: build-runtime build-compiler
 build-driver:
 	@test -f driver/driver/build.sh || { echo "Run 'make init' first so driver/ is checked out."; exit 1; }
 	rm -rf "$(DRIVER_OUT)" && mkdir -p "$(DRIVER_OUT)"
-	DX_SOURCE="$(DX_SOURCE)" bash driver/driver/build.sh "$(DRIVER_OUT)"
+	bash driver/driver/build.sh "$(DRIVER_OUT)"
 
 install-driver:
 	@test -f driver/install.sh || { echo "Run 'make init' first so driver/ is checked out."; exit 1; }
-	sudo env DX_SOURCE="$(DX_SOURCE)" bash driver/install.sh
+	sudo bash driver/install.sh
 
 build-runtime:
 	cd runtime && $(CARGO) build --release --manifest-path runtime/Cargo.toml --target-dir "$(RUNTIME_TARGET_DIR)"
