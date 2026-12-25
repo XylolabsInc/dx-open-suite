@@ -115,7 +115,7 @@ if [[ $PREBUILT -eq 1 ]]; then
     for cmd in curl tar; do
         command -v "$cmd" >/dev/null 2>&1 || { echo "Missing $cmd." >&2; exit 1; }
     done
-    install_prebuilt_bins dx-open-runtime dx_open_rt dx_open_llm dx_open_vlm dx_open_vla dx_open_tts dx_open_pack dx_open_prof
+    install_prebuilt_bins dx-open-runtime dx_open_rt dx_open_llm dx_open_vlm dx_open_vision dx_open_vla dx_open_tts dx_open_ctc dx_open_rnnt dx_open_pack dx_open_prof
     install_prebuilt_bins dx-open-compiler dxcc
 
     if [[ $WITH_DRIVER -eq 1 ]]; then

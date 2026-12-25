@@ -8,7 +8,7 @@ Guide for automated agents working across `dx-open-suite`.
 ## Workspace map
 
 - `driver/`: `dx-open-driver` (`dxm1-open 3.3.0` driver source with DKMS packaging + Thunderbolt/USB4 rules); see `driver/AGENTS.md`.
-- `runtime/`: `dx-open-runtime` Rust runtime (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vla`, `dx_open_tts`, `dx_open_pack`, `dx_open_prof`); see `runtime/AGENTS.md`.
+- `runtime/`: `dx-open-runtime` Rust runtime (`dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vision`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_rnnt`, `dx_open_pack`, `dx_open_prof`); see `runtime/AGENTS.md`.
 - `compiler/`: `dx-open-compiler` ONNX/LLM compiler (`dxcc`, `dxcc-sim`); see `compiler/AGENTS.md`.
 - `scripts/install.sh`, `Makefile`: one-command bootstrap, `make doctor`, `make quickstart`, `make bench-test`, `make test`, `make check`.
 - `bench/`: [README.md](bench/README.md) (`bench_vision.py`, `bench_llm.py`, `run_compare.sh`, `reference/*.csv`, `tests/test_bench.py`) comparing `dx_open_rt`/`dx_open_llm` against stock `DX-RT`.
