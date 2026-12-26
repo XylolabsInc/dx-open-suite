@@ -126,7 +126,9 @@ Both stacks used all three cores with six requests in flight, 5 s windows, and a
 | Qwen3-4B (W6) | 11.33 | 11.30 | - | 803.0 |
 | Qwen3-VL-4B-Instruct (W6) | 9.78 | 11.40 | - | 751.0 |
 | Qwen3.5-4B (W6) | 10.84 | 10.60 | - | 1,113.0 |
-| gemma-4-E4B-it (W6) | 9.42 | 9.40 | 11,894 | 1,093.0 |
+| gemma-4-E4B-it (W6) | 9.42 | 9.40 | 1,026.8 | 1,093.0 |
+
+The TTFT of gemma-4-E4B-it is from a later test on 2026-12-26: `dx-open-runtime` v0.7.1 with prompt graphs, driver 3.2.3, firmware 2.8.1, median of 4 runs. Token by token it was 12,139.1 ms in the same test.
 
 Per-row quality (WikiText-2 KL or answer checks), TPOT, and build details are in `reference/llm.csv`.
 
