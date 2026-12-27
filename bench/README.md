@@ -102,7 +102,7 @@ Both stacks used all three cores with six requests in flight, 5 s windows, and a
 
 ### LLM and VLM against DEEPX's published figures
 
-Across 19 published packs, 11 have lower TPOT, 5 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. DEEPX used an Intel Core Ultra 7 265K. The published packs ran on a Ryzen 5 9600X. The pack runs and DEEPX used 128 prompt tokens. Decode timing uses 128 output tokens except for the published Qwen3.5-4B pack, which used 32. [DEEPX v0.4.3 alpha](https://community.deepx.ai/t/dx-m1-llm-vlm-benchmark-results-alpha-dx-m1-llm-software-v0-4-3/88)
+Across 19 published packs, 12 have lower TPOT, 5 have lower TTFT, and 3 have both against DEEPX v0.4.3 alpha. DEEPX used an Intel Core Ultra 7 265K. The published packs ran on a Ryzen 5 9600X. The pack runs and DEEPX used 128 prompt tokens. Decode timing uses 128 output tokens except for the published Qwen3.5-4B pack, which used 32. [DEEPX v0.4.3 alpha](https://community.deepx.ai/t/dx-m1-llm-vlm-benchmark-results-alpha-dx-m1-llm-software-v0-4-3/88)
 
 | Model | Build | TTFT (ms) | TPOT (ms) | DEEPX TTFT (ms) | DEEPX TPOT (ms) |
 | --- | --- | ---: | ---: | ---: | ---: |
@@ -124,9 +124,9 @@ Across 19 published packs, 11 have lower TPOT, 5 have lower TTFT, and 2 have bot
 | [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX/blob/53735bf16ec8f29983fcd891be677c4b81f71ab7/BENCHMARKS.md#L52) | published pack | 1583.8 | 89.90 | 803 | 88.6 |
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX/blob/59d92946113ec2382c19682e41823a32f1d73437/BENCHMARKS.md#L21) | published pack | 1635.7 | 87.31 | 751 | 87.7 |
 | [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX/blob/33287162f1236d182510a2616adc762426cbf9c7/BENCHMARKS.md#L29) | published pack | 1582.9 | 92.19 | 1113 | 94.1 |
-| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/072f42e2a153f1ea2f62ceea49cad6207f0ca93d/BENCHMARKS.md#L19) | published pack | 1026.8 | 107.78 | 1093 | 106.7 |
+| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/87896e93a77459f4d23b6202e72695eef8ea3eed/BENCHMARKS.md#L22) | published pack | 915.1 | 103.39 | 1093 | 106.7 |
 
-Qwen3.5-4B's decode figure uses 32 output tokens. Its first-token time uses the 16-row prompt graphs. Gemma 4 E4B's 27 December runs with the published graphs took 107.5 to 108.2 ms per output token. Its first-token time uses the 16-row prompt graphs.
+Qwen3.5-4B's decode figure uses 32 output tokens. Its first-token time uses the 16-row prompt graphs. Gemma 4 E4B uses the three-core graphs of 27 December, medians of four runs with a test build of v0.7.3; one run with the release gave 917.9 ms and 102.99 ms per token. The graphs before that took 1,026.8 ms and 107.5 to 108.2 ms.
 
 ## Trademarks
 
