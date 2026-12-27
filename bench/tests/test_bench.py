@@ -129,6 +129,25 @@ class ReferenceRowTests(unittest.TestCase):
             tpot = reference_rows.parse_value(row["ours_tpot_ms"])
             self.assertAlmostEqual(tok_s, 1000.0 / tpot, delta=0.02 * tok_s)
             self.assertTrue(row["conditions"])
+            expected_build = "published pack" if row["basis"] == "results" else "earlier series"
+            self.assertEqual(row["build_status"], expected_build)
+            self.assertTrue(row["source"])
+
+    def test_published_comparison_counts_match_readme(self) -> None:
+        llm = reference_rows.load_rows(reference_rows.LLM_CSV)
+        comparison = [r for r in llm if r["basis"] == "results" and r["build_status"] == "published pack"]
+        self.assertEqual(len(comparison), len({r["model"] for r in comparison}))
+        pairs = [(float(r["ours_tpot_ms"]) < float(r["vendor_tpot_ms"]),
+                  float(r["ours_ttft_ms"]) < float(r["vendor_ttft_ms"])) for r in comparison]
+        tpot = sum(pair[0] for pair in pairs)
+        ttft = sum(pair[1] for pair in pairs)
+        both = sum(all(pair) for pair in pairs)
+        readme = Path(__file__).resolve().parents[1] / "README.md"
+        self.assertIn(
+            f"Across {len(comparison)} published packs, {tpot} have lower TPOT, {ttft} have lower TTFT, "
+            f"and {both} have both against DEEPX v0.4.3 alpha.",
+            readme.read_text(encoding="utf-8"),
+        )
 
     def test_name_matching_and_ranges(self) -> None:
         self.assertEqual(reference_rows.normalize_name("LiquidAI/LFM3-1.7B"), "lfm317b")

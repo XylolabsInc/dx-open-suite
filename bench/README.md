@@ -100,39 +100,33 @@ Both stacks used all three cores with six requests in flight, 5 s windows, and a
 | ResNet-50 | `dxcc cnn` | 1,159.9 to 1,163.4 | 1,048.3 to 1,077.0 | 81.14% | 81.06% |
 | MobileNetV2 | `dxcc cnn` | 4,001.4 to 4,002.1 | 3,479.4 to 3,488.5 | 73.28% | 72.64% |
 
-### LLM and VLM against DEEPX's published figures (driver 3.2.2)
+### LLM and VLM against DEEPX's published figures
 
-128-token prompt, 128 greedy tokens, `--prefill --fast --spin-us 2000`, cool start. Ours is the median of 10 trials (5 for the 4B W6 builds). DEEPX's figures come from its DX-M1 LLM Software v0.4.3 alpha results on an Intel Core Ultra 7 265K host. Qwen3.5-0.8B, Qwen3.5-2B and gemma-4-E2B-it ran on a separate decoder build that has not moved to `dx_open_vlm` yet, so their rows are marked `comparable=no`.
+Across 19 published packs, 11 have lower TPOT, 4 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. DEEPX used an Intel Core Ultra 7 265K. The published packs ran on a Ryzen 5 9600X. The pack runs and DEEPX used 128 prompt tokens. Decode timing uses 128 output tokens except for the published Qwen3.5-4B pack, which used 32. [DEEPX v0.4.3 alpha](https://community.deepx.ai/t/dx-m1-llm-vlm-benchmark-results-alpha-dx-m1-llm-software-v0-4-3/88)
 
-| Model | Ours tok/s | DEEPX tok/s | Ours TTFT (ms) | DEEPX TTFT (ms) |
-| --- | ---: | ---: | ---: | ---: |
-| Qwen2.5-0.5B-Instruct | 61.75 | 58.30 | 144.0 | 148.0 |
-| Qwen3-0.6B | 46.43 | 44.20 | 171.2 | 260.0 |
-| MiniCPM5-1B | 38.48 | 37.80 | 227.4 | 259.0 |
-| LFM2.5-1.2B-Instruct | 33.25 | 33.20 | 174.6 | 188.0 |
-| LFM2.5-1.2B-Thinking | 33.28 | 33.20 | 175.9 | 187.0 |
-| Llama-3.2-1B-Instruct | 31.07 | 30.80 | 173.8 | 249.0 |
-| Qwen2.5-1.5B-Instruct | 24.25 | 24.10 | 271.8 | 322.0 |
-| LFM3-1.7B | 22.27 | 22.20 | 267.6 | 286.0 |
-| Qwen3-1.7B | 22.10 | 21.30 | 290.1 | 373.0 |
-| MiniCPM5-2B | 16.61 | 16.30 | 410.3 | 527.0 |
-| LFM2.5-2.6B | 15.01 | 15.00 | 374.8 | 380.0 |
-| Llama-3.2-3B-Instruct | 12.61 | 12.60 | 401.9 | 590.0 |
-| Qwen3.5-0.8B | 43.62 | 39.80 | 220.4 | 372.0 |
-| Qwen3-VL-2B-Instruct | 21.94 | 21.90 | 325.2 | 349.0 |
-| Qwen3.5-2B | 20.32 | 20.20 | 370.5 | 462.0 |
-| gemma-4-E2B-it | 15.77 | 15.40 | 378.0 | 747.0 |
-| LFM3-VL-2B | 22.22 | 22.20 | 262.7 | 286.0 |
-| Qwen3-4B (W6) | 11.33 | 11.30 | - | 803.0 |
-| Qwen3-VL-4B-Instruct (W6) | 9.78 | 11.40 | - | 751.0 |
-| Qwen3.5-4B (W6) | 10.84 | 10.60 | 1,582.9 | 1,113.0 |
-| gemma-4-E4B-it (W6) | 9.42 | 9.40 | 1,026.8 | 1,093.0 |
+| Model | Build | TTFT (ms) | TPOT (ms) | DEEPX TTFT (ms) | DEEPX TPOT (ms) |
+| --- | --- | ---: | ---: | ---: | ---: |
+| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX/blob/82890f4ef5c947148af191199a3eae00b3a6a0ba/BENCHMARKS.md#L19) | published pack | 300.6 | 23.65 | 260 | 22.6 |
+| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX/blob/acea7bfa1b661be8b3e92a9af8239b638b14c410/BENCHMARKS.md#L21) | published pack | 396.3 | 24.14 | 259 | 26.5 |
+| [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX/blob/05459fd329295c7878edadf9d64b0ebaa6cc0bd7/BENCHMARKS.md#L13) | published pack | 318.1 | 36.12 | 188 | 30.1 |
+| [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX/blob/fefe7c0de1bb44b4dedbd47dde42143d0ea6aae1/BENCHMARKS.md#L13) | published pack | 319.4 | 36.07 | 187 | 30.1 |
+| [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX/blob/e9b3619f46b1a55751d138b562e3353bd93bea65/BENCHMARKS.md#L21) | published pack | 482.3 | 29.37 | 249 | 32.4 |
+| [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX/blob/2ccf9fd57de82bd1b1a42d38efbaab23dd2c95d5/BENCHMARKS.md#L34) | published pack | 267.7 | 40.13 | 286 | 45.1 |
+| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX/blob/3cc2aa006a236a1f7ec604d5df39b5a380cc23a3/BENCHMARKS.md#L22) | published pack | 637 | 41.76 | 373 | 46.9 |
+| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX/blob/683a8f63c9cf8dd1e1bdfda1313802bb41ba12b8/BENCHMARKS.md#L21) | published pack | 973.8 | 55.82 | 527 | 61.2 |
+| [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX/blob/14937dd777e0031e98cfe2cded919b4c097c8ab7/BENCHMARKS.md#L13) | published pack | 832.5 | 75.54 | 380 | 66.7 |
+| [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX/blob/77842d740511f3e922cac708e9086761aff29912/BENCHMARKS.md#L13) | published pack | 967.1 | 87.79 | 590 | 79.4 |
+| [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX/blob/92f8b59e334f8fec68795b4799e755b472d513a2/BENCHMARKS.md#L21) | published pack | 243.4 | 21.99 | 372 | 25.1 |
+| [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX/blob/389bc3b288d6dc35b1209a7f3e0016d2ab76895e/BENCHMARKS.md#L20) | published pack | 616.6 | 44.18 | 349 | 45.6 |
+| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX/blob/1fe35a0ff784cd3f21c3f9fa5cffbe7b853137c2/BENCHMARKS.md#L21) | published pack | 747.1 | 47.01 | 462 | 49.5 |
+| [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX/blob/06032c233bbf19e27d38038454bce845386da762/BENCHMARKS.md#L34) | published pack | 424.7 | 69.46 | 747 | 64.7 |
+| [LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX/blob/54394543f43965516648ff3c5b631eeb701465a9/BENCHMARKS.md#L20) | published pack | 294.6 | 42.46 | 286 | 45.1 |
+| [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX/blob/53735bf16ec8f29983fcd891be677c4b81f71ab7/BENCHMARKS.md#L52) | published pack | 1583.8 | 89.90 | 803 | 88.6 |
+| [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX/blob/59d92946113ec2382c19682e41823a32f1d73437/BENCHMARKS.md#L21) | published pack | 1635.7 | 87.31 | 751 | 87.7 |
+| [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX/blob/33287162f1236d182510a2616adc762426cbf9c7/BENCHMARKS.md#L29) | published pack | 1582.9 | 92.19 | 1113 | 94.1 |
+| [gemma-4-E4B-it](https://huggingface.co/Xylolabs/gemma-4-E4B-it-DEEPX/blob/072f42e2a153f1ea2f62ceea49cad6207f0ca93d/BENCHMARKS.md#L19) | published pack | 1026.8 | 107.78 | 1093 | 106.7 |
 
-The TTFT of gemma-4-E4B-it is from a later test on 2026-12-26: `dx-open-runtime` v0.7.1 with prompt graphs, driver 3.2.3, firmware 2.8.1, median of 4 runs. Token by token it was 12,139.1 ms in the same test.
-
-The TTFT of Qwen3.5-4B is from 2026-12-26 too, with the same versions, median of 2 runs. Token by token it was 10,475.5 ms in the same test.
-
-Per-row quality (WikiText-2 KL or answer checks), TPOT, and build details are in `reference/llm.csv`.
+Qwen3.5-4B's decode figure uses 32 output tokens. Its first-token time uses the 16-row prompt graphs. Gemma 4 E4B's 27 December runs with the published graphs took 107.5 to 108.2 ms per output token. Its first-token time uses the 16-row prompt graphs.
 
 ## Trademarks
 

@@ -58,7 +58,7 @@ def render_vision(matches: list[dict[str, str]], measured_ours_fps: float | None
         "## Reference rows (`bench/reference/vision.csv`)",
         "",
         "| Basis | Ours artifact | Ours FPS | Vendor FPS | Speedup | Ours quality | Vendor quality | This run / recorded ours | Date |",
-        "| --- | --- | ---: | ---: | ---: | --- | --- | ---: | --- |",
+        "| --- | --- | ---: | ---: | --- | --- | ---: | --- |",
     ]
     for row in matches:
         lines.append(
@@ -75,18 +75,21 @@ def render_llm(matches: list[dict[str, str]], measured_ours_tok_s: float | None)
     lines = [
         "## Reference rows (`bench/reference/llm.csv`)",
         "",
-        "| Basis | Ours tok/s | Vendor tok/s | Ours TPOT (ms) | Vendor TPOT (ms) | Ours TTFT (ms) | Vendor TTFT (ms) | Speedup | Quality | This run / recorded ours | Date |",
-        "| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | ---: | --- |",
+        "| Basis | Build | Ours tok/s | Vendor tok/s | Ours TPOT (ms) | Vendor TPOT (ms) | Ours TTFT (ms) | Vendor TTFT (ms) | Speedup | Quality | This run / recorded ours | Date |",
+        "| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | --- | --- | ---: | --- |",
     ]
     for row in matches:
+        speedup = f"{row['speedup']}x" if row["speedup"] else "-"
         lines.append(
-            f"| {row['basis']} | {_cell(row['ours_tok_s'])} | {_cell(row['vendor_tok_s'])} | "
+            f"| {row['basis']} | {_cell(row.get('build_status', ''))} | {_cell(row['ours_tok_s'])} | {_cell(row['vendor_tok_s'])} | "
             f"{_cell(row['ours_tpot_ms'])} | {_cell(row['vendor_tpot_ms'])} | {_cell(row['ours_ttft_ms'])} | "
-            f"{_cell(row['vendor_ttft_ms'])} | {_cell(row['speedup'])}x | {_cell(row['quality'])} | "
+            f"{_cell(row['vendor_ttft_ms'])} | {speedup} | {_cell(row['quality'])} | "
             f"{_ratio(measured_ours_tok_s, row, 'ours_tok_s')} | {row['date']} |"
         )
     lines.extend(["", "Conditions:", ""])
-    lines.extend(f"- {row['basis']} ({row['date']}): {row['conditions']}" for row in matches)
+    for row in matches:
+        source = f" [Source]({row['source']})" if row.get("source") else ""
+        lines.append(f"- {row['basis']} ({row['date']}): {row['conditions']}{source}")
     return "\n".join(lines) + "\n"
 
 
@@ -98,9 +101,10 @@ def describe(matches: list[dict[str, str]], value_field: str, unit: str) -> list
         measurements = f"ours {_cell(row[value_field])} {unit}"
         if row.get(vendor_field):
             measurements += f", vendor {row[vendor_field]} {unit}"
+        build = f", {row['build_status']}" if row.get("build_status") else ""
+        speedup = f", speedup {row['speedup']}x" if row["speedup"] else ""
         lines.append(
-            f"[reference] {row['basis']} {row['model']}: {measurements}, "
-            f"speedup {_cell(row['speedup'])}x ({row['date']})"
+            f"[reference] {row['basis']} {row['model']}: {measurements}{speedup}{build} ({row['date']})"
         )
     return lines
 
