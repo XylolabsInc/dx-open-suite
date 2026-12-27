@@ -94,7 +94,7 @@ parity checks. This runs its report pipeline on synthetic data:
 bash bench/run_compare.sh --mode all --mock --output-dir /tmp/dx-bench-mock
 ```
 
-The published Qwen3-0.6B pack decodes at 42.28 tokens per second on the DX-M1. The run used 128 prompt tokens and 128 greedy output tokens. [Pack benchmark](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX/blob/82890f4ef5c947148af191199a3eae00b3a6a0ba/BENCHMARKS.md#L19)
+The Qwen3-0.6B pack decoded at 41.62 tokens per second on DX-M1 with `dx-open-runtime` v0.7.2. The run used 128 prompt tokens and 128 greedy output tokens. [Pack benchmark](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX/blob/9169fa1e1b5eb81bbb206a4d472014774bdc4f83/BENCHMARKS.md#L16)
 
 ## Compared with DEEPX's stack
 

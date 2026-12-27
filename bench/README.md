@@ -102,25 +102,25 @@ Both stacks used all three cores with six requests in flight, 5 s windows, and a
 
 ### LLM and VLM against DEEPX's published figures
 
-Across 19 published packs, 11 have lower TPOT, 4 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. DEEPX used an Intel Core Ultra 7 265K. The published packs ran on a Ryzen 5 9600X. The pack runs and DEEPX used 128 prompt tokens. Decode timing uses 128 output tokens except for the published Qwen3.5-4B pack, which used 32. [DEEPX v0.4.3 alpha](https://community.deepx.ai/t/dx-m1-llm-vlm-benchmark-results-alpha-dx-m1-llm-software-v0-4-3/88)
+Across 19 published packs, 11 have lower TPOT, 5 have lower TTFT, and 2 have both against DEEPX v0.4.3 alpha. DEEPX used an Intel Core Ultra 7 265K. The published packs ran on a Ryzen 5 9600X. The pack runs and DEEPX used 128 prompt tokens. Decode timing uses 128 output tokens except for the published Qwen3.5-4B pack, which used 32. [DEEPX v0.4.3 alpha](https://community.deepx.ai/t/dx-m1-llm-vlm-benchmark-results-alpha-dx-m1-llm-software-v0-4-3/88)
 
 | Model | Build | TTFT (ms) | TPOT (ms) | DEEPX TTFT (ms) | DEEPX TPOT (ms) |
 | --- | --- | ---: | ---: | ---: | ---: |
-| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX/blob/82890f4ef5c947148af191199a3eae00b3a6a0ba/BENCHMARKS.md#L19) | published pack | 300.6 | 23.65 | 260 | 22.6 |
-| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX/blob/acea7bfa1b661be8b3e92a9af8239b638b14c410/BENCHMARKS.md#L21) | published pack | 396.3 | 24.14 | 259 | 26.5 |
+| [Qwen3-0.6B](https://huggingface.co/Xylolabs/Qwen3-0.6B-DEEPX/blob/9169fa1e1b5eb81bbb206a4d472014774bdc4f83/BENCHMARKS.md#L16) | published pack | 175.67 | 24.03 | 260 | 22.6 |
+| [MiniCPM5-1B](https://huggingface.co/Xylolabs/MiniCPM5-1B-DEEPX/blob/d95b436f94b36ff64b5d9f699cfb7785af5d1377/BENCHMARKS.md#L16) | published pack | 263.23 | 24.62 | 259 | 26.5 |
 | [LFM2.5-1.2B-Instruct](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Instruct-DEEPX/blob/05459fd329295c7878edadf9d64b0ebaa6cc0bd7/BENCHMARKS.md#L13) | published pack | 318.1 | 36.12 | 188 | 30.1 |
 | [LFM2.5-1.2B-Thinking](https://huggingface.co/Xylolabs/LFM2.5-1.2B-Thinking-DEEPX/blob/fefe7c0de1bb44b4dedbd47dde42143d0ea6aae1/BENCHMARKS.md#L13) | published pack | 319.4 | 36.07 | 187 | 30.1 |
 | [Llama-3.2-1B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-1B-Instruct-DEEPX/blob/e9b3619f46b1a55751d138b562e3353bd93bea65/BENCHMARKS.md#L21) | published pack | 482.3 | 29.37 | 249 | 32.4 |
 | [LFM3-1.7B](https://huggingface.co/Xylolabs/LFM3-1.7B-DEEPX/blob/2ccf9fd57de82bd1b1a42d38efbaab23dd2c95d5/BENCHMARKS.md#L34) | published pack | 267.7 | 40.13 | 286 | 45.1 |
-| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX/blob/3cc2aa006a236a1f7ec604d5df39b5a380cc23a3/BENCHMARKS.md#L22) | published pack | 637 | 41.76 | 373 | 46.9 |
-| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX/blob/683a8f63c9cf8dd1e1bdfda1313802bb41ba12b8/BENCHMARKS.md#L21) | published pack | 973.8 | 55.82 | 527 | 61.2 |
+| [Qwen3-1.7B](https://huggingface.co/Xylolabs/Qwen3-1.7B-DEEPX/blob/5ae6914396c01cebfe787fffe686c5c2422a8dd8/BENCHMARKS.md#L16) | published pack | 454.14 | 42.17 | 373 | 46.9 |
+| [MiniCPM5-2B](https://huggingface.co/Xylolabs/MiniCPM5-2B-DEEPX/blob/7468530bcf950f2910d57e076179abd430e12cde/BENCHMARKS.md#L16) | published pack | 646.06 | 56.77 | 527 | 61.2 |
 | [LFM2.5-2.6B](https://huggingface.co/Xylolabs/LFM2.5-2.6B-DEEPX/blob/14937dd777e0031e98cfe2cded919b4c097c8ab7/BENCHMARKS.md#L13) | published pack | 832.5 | 75.54 | 380 | 66.7 |
 | [Llama-3.2-3B-Instruct](https://huggingface.co/Xylolabs/Llama-3.2-3B-Instruct-DEEPX/blob/77842d740511f3e922cac708e9086761aff29912/BENCHMARKS.md#L13) | published pack | 967.1 | 87.79 | 590 | 79.4 |
 | [Qwen3.5-0.8B](https://huggingface.co/Xylolabs/Qwen3.5-0.8B-DEEPX/blob/92f8b59e334f8fec68795b4799e755b472d513a2/BENCHMARKS.md#L21) | published pack | 243.4 | 21.99 | 372 | 25.1 |
-| [Qwen3-VL-2B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-2B-DEEPX/blob/389bc3b288d6dc35b1209a7f3e0016d2ab76895e/BENCHMARKS.md#L20) | published pack | 616.6 | 44.18 | 349 | 45.6 |
-| [Qwen3.5-2B](https://huggingface.co/Xylolabs/Qwen3.5-2B-DEEPX/blob/1fe35a0ff784cd3f21c3f9fa5cffbe7b853137c2/BENCHMARKS.md#L21) | published pack | 747.1 | 47.01 | 462 | 49.5 |
+| [Qwen3-VL-2B-Instruct](https://github.com/XylolabsInc/npu-benchmarks/blob/9516d28ecb1a5e5a1c8c05ab79d3f9b67fd3ab31/data/deepx-dx-m1-open-runtime.csv#L127) | published pack | 615.33 | 44.61 | 349 | 45.6 |
+| [Qwen3.5-2B](https://github.com/XylolabsInc/npu-benchmarks/blob/9516d28ecb1a5e5a1c8c05ab79d3f9b67fd3ab31/data/deepx-dx-m1-open-runtime.csv#L128) | published pack | 743.52 | 47.29 | 462 | 49.5 |
 | [gemma-4-E2B-it](https://huggingface.co/Xylolabs/Gemma-4-E2B-DEEPX/blob/06032c233bbf19e27d38038454bce845386da762/BENCHMARKS.md#L34) | published pack | 424.7 | 69.46 | 747 | 64.7 |
-| [LFM3-VL-2B](https://huggingface.co/Xylolabs/LFM3-VL-2B-DEEPX/blob/54394543f43965516648ff3c5b631eeb701465a9/BENCHMARKS.md#L20) | published pack | 294.6 | 42.46 | 286 | 45.1 |
+| [LFM3-VL-2B](https://github.com/XylolabsInc/npu-benchmarks/blob/9516d28ecb1a5e5a1c8c05ab79d3f9b67fd3ab31/data/deepx-dx-m1-open-runtime.csv#L129) | published pack | 293.99 | 42.84 | 286 | 45.1 |
 | [Qwen3-4B](https://huggingface.co/Xylolabs/Qwen3-4B-DEEPX/blob/53735bf16ec8f29983fcd891be677c4b81f71ab7/BENCHMARKS.md#L52) | published pack | 1583.8 | 89.90 | 803 | 88.6 |
 | [Qwen3-VL-4B-Instruct](https://huggingface.co/Xylolabs/Qwen3-VL-4B-Instruct-DEEPX/blob/59d92946113ec2382c19682e41823a32f1d73437/BENCHMARKS.md#L21) | published pack | 1635.7 | 87.31 | 751 | 87.7 |
 | [Qwen3.5-4B](https://huggingface.co/Xylolabs/Qwen3.5-4B-DEEPX/blob/33287162f1236d182510a2616adc762426cbf9c7/BENCHMARKS.md#L29) | published pack | 1582.9 | 92.19 | 1113 | 94.1 |
