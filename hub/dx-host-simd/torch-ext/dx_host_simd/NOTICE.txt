@@ -1,4 +1,4 @@
-dx-packed-linear
+dx-host-simd
 Copyright (c) 2026 Jiyong Youn (hletrd), Xylolabs Inc.
 
 Licensed under the Apache License, Version 2.0 (the "License");
