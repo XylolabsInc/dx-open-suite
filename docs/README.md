@@ -13,4 +13,4 @@
 | [Comparison harness](../bench/README.md) | Scripts to repeat it |
 | [Licensing](licensing.md) | Licenses of the parts |
 
-Other repositories: [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/README.md), [dx-open-runtime](https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/docs/README.md), [dx-open-compiler](https://github.com/XylolabsInc/xylo-npu-compiler/blob/main/docs/README.md) and [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot).
+Other repositories: [dx-open-driver](https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/README.md), [xylo-npu-runtime](https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/docs/README.md), [xylo-npu-compiler](https://github.com/XylolabsInc/xylo-npu-compiler/blob/main/docs/README.md) and [dx-openpilot](https://github.com/XylolabsInc/dx-openpilot).
