@@ -14,7 +14,7 @@
 
 1. Same host, card, firmware, driver, core count and sample IDs on both sides. Calibration images are not evaluation images.
 2. DEEPX side: public Q-Lite DXNN on DX-RT 3.5.1 with `dxrun -m reference.dxnn -t 5 -b` ([DX-RT CLI](https://github.com/DEEPX-AI/dx_rt#command-line-tools)).
-3. Our side: asynchronous submission on three cores, 5-second window, full output readback compared with a synchronous run. Queue depth 6 for detectors, 3 for classifiers.
+3. Our side: asynchronous submission on three cores, 5-second window, full output readback compared with a synchronous run. Queue depth 6 for detectors and the W6 GPTQ repack classifiers; queue depth is not recorded for the `dxcc cnn` classifier rows.
 4. The sides alternate. Each run starts at or below 70 °C and must end below 85 °C at 1,000 MHz.
 5. Accuracy on 5,000 ImageNet validation images (5 per class) or the first 500 COCO val2017 IDs.
 
