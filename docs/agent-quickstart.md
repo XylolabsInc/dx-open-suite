@@ -103,7 +103,7 @@ Common failures:
 Outputs:
 
 - `$prefix/bin/`: `dx_open_rt`, `dx_open_llm`, `dx_open_vlm`, `dx_open_vision`, `dx_open_vla`, `dx_open_tts`, `dx_open_ctc`, `dx_open_rnnt`, `dx_open_pack`, `dx_open_prof` and `dxcc`.
-- Runtime build: `target/release/` here (`--target-dir`; without it, a temporary directory that `install.sh` removes on exit). Compiler build: `compiler/target/release/`, or `$CARGO_TARGET_DIR/release/` when that is set.
+- Runtime build: `target/release/` for the command above. In general, `--target-dir` selects the directory, followed by `$DX_TARGET_DIR` or `$CARGO_TARGET_DIR` when set; otherwise `install.sh` uses a temporary directory and removes it on exit. Compiler build: `compiler/target/release/`, or `$CARGO_TARGET_DIR/release/` when that is set.
 - Crates: `~/.cargo/registry`, or `$CARGO_HOME/registry` when that is set.
 - `make quickstart` and `run-llm.sh` work in `mktemp -d` directories under `${TMPDIR:-/tmp}` and delete them on exit.
 - `run-llm.sh` downloads models to `~/.cache/dx-open/<org>__<model>` (`--cache-dir` or `DX_CACHE_DIR` changes it).
