@@ -25,7 +25,7 @@ The DX-M1 is a neural processing unit (NPU) from DEEPX for edge devices. It work
 
 - We use the DX-M1 M.2 module with 4 GB. Models, their commands and working data must fit in 3.92 GiB; `dx_open_llm --plan` prints what a pack needs.
 - A compiled graph runs on one core, and three graphs can run at once.
-- `dx-open-compiler` writes weights of 2, 4, 5, 6, 7 and 8 bits ([packed weights](https://github.com/XylolabsInc/dx-open-compiler/blob/main/FORMAT.md#3a-packed-weights), [which width to use](../weight-width-study.md)).
+- `dx-open-compiler` writes weights of 2, 4, 5, 6, 7 and 8 bits ([packed weights](https://github.com/XylolabsInc/xylo-npu-compiler/blob/main/FORMAT.md#3a-packed-weights), [which width to use](../weight-width-study.md)).
 - Give the module a heatsink for steady load. YOLO11n on three cores without pause took ours to 88 to 91 °C, and throughput fell from 425 to 387 frames per second.
 - Speed of models on the card: [npu-benchmarks](https://github.com/XylolabsInc/npu-benchmarks/blob/main/docs/deepx-dx-m1.md).
 

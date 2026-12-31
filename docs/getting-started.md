@@ -114,7 +114,7 @@ dx_open_llm --lfm3 --pack "$model/pack" --graphs "$model/graphs" \
 `--plan` prints the graph count and device bytes without opening the card.
 The run writes `results/prompt.tokens` and a per-token timing CSV,
 `results/prompt.csv`. Other model families, prefill and profiling flags are in
-the [runtime README](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md#llm-decoding).
+the [runtime README](https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/runtime/README.md#llm-decoding).
 
 ## If something fails
 
@@ -123,4 +123,4 @@ the [runtime README](https://github.com/XylolabsInc/dx-open-runtime/blob/main/ru
 - Every call returns `EIO` after a timeout: stop all clients and run
   `sudo "$(command -v dx_open_rt)" --recover`
   ([recovery](https://github.com/XylolabsInc/dx-open-driver/blob/main/docs/recovery-and-reset.md)).
-- More symptoms: [runtime troubleshooting](https://github.com/XylolabsInc/dx-open-runtime/blob/main/docs/troubleshooting.md).
+- More symptoms: [runtime troubleshooting](https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/docs/troubleshooting.md).

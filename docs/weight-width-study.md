@@ -32,7 +32,7 @@ For a new model:
 4. Prefer 5 bits with one scale per output channel over 4 bits with a scale per 64 inputs: the size is the same, and it is faster and more accurate.
 5. Check answers as well as KL below 6 bits. On 33 short questions the 6-bit pack answered 29 correctly, like FP32, and packs of 5.0 to 5.5 bits 22 to 26.
 
-The options are in the compiler's [quantization notes](https://github.com/XylolabsInc/dx-open-compiler/blob/main/docs/quantization-and-calibration.md).
+The options are in the compiler's [quantization notes](https://github.com/XylolabsInc/xylo-npu-compiler/blob/main/docs/quantization-and-calibration.md).
 
 ## Trademarks
 

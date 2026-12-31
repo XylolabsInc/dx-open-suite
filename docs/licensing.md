@@ -8,8 +8,8 @@ Wrapper `Makefile`, scripts, and docs use Apache-2.0 ([.gitmodules](../.gitmodul
 | Submodule | License |
 | --- | --- |
 | `driver/` | `dxm1-open` DKMS driver (`dx_dma`, `dxrt_driver`), derived from DEEPX's [v2.7.1](https://github.com/DEEPX-AI/dx_rt_npu_linux_driver/tree/v2.7.1): GPL-2.0-only. Thunderbolt/USB4 scripts and udev rule: Apache-2.0. ([NOTICE](https://github.com/XylolabsInc/dx-open-driver/blob/main/NOTICE)) |
-| `runtime/` | Rust runtime over `/dev/dxrt0`, parsers, tools, C/Python bindings: Apache-2.0. ([NOTICE](https://github.com/XylolabsInc/dx-open-runtime/blob/main/NOTICE), [crate map](https://github.com/XylolabsInc/dx-open-runtime/blob/main/runtime/README.md)) |
-| `compiler/` | ONNX and LLM compiler (`dxcc`), command emitter, format tools: Apache-2.0. ([NOTICE](https://github.com/XylolabsInc/dx-open-compiler/blob/main/NOTICE)) |
+| `runtime/` | Rust runtime over `/dev/dxrt0`, parsers, tools, C/Python bindings: Apache-2.0. ([NOTICE](https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/NOTICE), [crate map](https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/runtime/README.md)) |
+| `compiler/` | ONNX and LLM compiler (`dxcc`), command emitter, format tools: Apache-2.0. ([NOTICE](https://github.com/XylolabsInc/xylo-npu-compiler/blob/main/NOTICE)) |
 
 External inputs obtained separately: DEEPX firmware and optional vendor tools (`DX-COM`, `DX-RT`) for comparison ([Makefile](../Makefile), [DEEPX suite](https://github.com/DEEPX-AI/dx-all-suite#whats-in-the-suite)).
 
