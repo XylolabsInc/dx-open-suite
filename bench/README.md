@@ -63,7 +63,7 @@ python3 bench/bench_llm.py \
 
 ## Reference rows
 
-`--name` (or `--vision-name` in the wrapper) selects recorded rows by model name, ignoring case, punctuation and any `org/` prefix. For rows marked `comparable=yes` the report also gives this run's throughput divided by the recorded one. `--reference FILE` points at another CSV, and `--no-reference` drops the section.
+`--name` (or `--vision-name` in the wrapper) selects recorded rows by model name, ignoring case, punctuation and any `org/` prefix. For rows marked `comparable=yes` the report also gives this run's throughput divided by the recorded one. `--reference FILE` on `bench_vision.py` and `bench_llm.py` points at another CSV, and `--no-reference` drops the section.
 
 `same-file` rows used the same DXNN on both stacks, `results` rows each stack's own build or a published figure.
 
