@@ -86,7 +86,7 @@ trap cleanup EXIT
 install_prebuilt_bins() {
     local repo="$1"
     shift
-    local archive="${repo}-linux-x86_64.tar.gz"
+    local archive="dx-open-${repo#xylo-npu-}-linux-x86_64.tar.gz"
     local base_url="https://github.com/XylolabsInc/$repo/releases/latest/download"
     local tmp
     tmp=$(mktemp -d "${TMPDIR:-/tmp}/dx-suite-install.XXXXXX")
@@ -115,8 +115,8 @@ if [[ $PREBUILT -eq 1 ]]; then
     for cmd in curl tar; do
         command -v "$cmd" >/dev/null 2>&1 || { echo "Missing $cmd." >&2; exit 1; }
     done
-    install_prebuilt_bins dx-open-runtime dx_open_rt dx_open_llm dx_open_vlm dx_open_vision dx_open_vla dx_open_tts dx_open_ctc dx_open_rnnt dx_open_pack dx_open_prof
-    install_prebuilt_bins dx-open-compiler dxcc
+    install_prebuilt_bins xylo-npu-runtime dx_open_rt dx_open_llm dx_open_vlm dx_open_vision dx_open_vla dx_open_tts dx_open_ctc dx_open_rnnt dx_open_pack dx_open_prof
+    install_prebuilt_bins xylo-npu-compiler dxcc
 
     if [[ $WITH_DRIVER -eq 1 ]]; then
         if [[ -n "$HERE" && -f "$HERE/driver/install.sh" ]]; then
