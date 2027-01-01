@@ -71,6 +71,8 @@ python3 bench/bench_llm.py \
 
 Vision rows ran batch 1 with one request in flight (10 warmups, 100 iterations) against the stock DX-RT Python binding. LLM rows decoded greedily over 4 to 8 prompts.
 
+The openpilot rows time the model graph alone; camera warp and output decoding run on the host CPU. The LLM decode table includes host CPU work: token embedding, attention, KV cache and sampling.
+
 | Model | Ours | Speedup vs stock DX-RT | Output parity (`max_abs_diff` 0) |
 | --- | ---: | ---: | --- |
 | ResNet-50 | 464.04 FPS | 1.12x | 40 frames |
