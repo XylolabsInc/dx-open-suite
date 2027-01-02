@@ -30,7 +30,7 @@ Options:
   --prefix DIR      Install prefix for dx_open_* and dxcc (default: \$HOME/.local)
   --target-dir DIR  Cargo target directory for runtime source build (default: a new directory under \$TMPDIR or /tmp, removed on exit)
   --with-driver     Also install dxm1-open DKMS driver via sudo (with Secure Boot on, enroll the DKMS key first:
-                    https://github.com/XylolabsInc/dx-open-driver#secure-boot)
+                    https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/docs/device-interface.md#secure-boot)
   --thunderbolt     With --with-driver, also install Thunderbolt/USB4 udev rules
   --with-python     Also build and install the dx_open Python wheel (source build, requires maturin)
   --skip-test       Skip post-install compiler quickstart smoke

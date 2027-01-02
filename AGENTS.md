@@ -12,7 +12,7 @@ Guide for automated agents working across `dx-open-suite`.
 - `compiler/`: `dx-open-compiler` ONNX/LLM compiler (`dxcc`, `dxcc-sim`); see `compiler/AGENTS.md`.
 - `scripts/install.sh`, `Makefile`: one-command bootstrap, `make doctor`, `make quickstart`, `make bench-test`, `make test`, `make check`.
 - `bench/`: [README.md](bench/README.md) (`bench_vision.py`, `bench_llm.py`, `run_compare.sh`, `reference/*.csv`, `tests/test_bench.py`) comparing `dx_open_rt`/`dx_open_llm` against stock `DX-RT`.
-- `docs/`: [README.md](docs/README.md) and [licensing.md](docs/licensing.md).
+- Unified docs: [xylo-npu-runtime docs](https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/docs/README.md) and [xylo-npu-compiler docs](https://github.com/XylolabsInc/xylo-npu-compiler/blob/main/docs/README.md); licensing in [LICENSE](LICENSE) and [NOTICE](NOTICE).
 
 ## Standard commands
 
@@ -27,6 +27,6 @@ make test && make check          # full release test suite and clippy across run
 
 - Verify changes off-device first (`dxcc validate`, `dxcc check`, `dx_open_pack verify`, `dx_open_pack dry-run`, `dx_open_llm --plan`).
 - Check `fuser /dev/dxrt0` before any driver reload or hardware run; never run concurrent clients on `/dev/dxrt0`.
-- With Secure Boot on (`mokutil --sb-state`), [enroll the DKMS key](https://github.com/XylolabsInc/dx-open-driver#secure-boot) before `make install-driver`. Otherwise the installer unloads the old driver and the new one can't load.
+- With Secure Boot on (`mokutil --sb-state`), [enroll the DKMS key](https://github.com/XylolabsInc/xylo-npu-runtime/blob/main/docs/device-interface.md#secure-boot) before `make install-driver`. Otherwise the installer unloads the old driver and the new one can't load.
 - On fenced-device `EIO`, close all clients and run `sudo dx_open_rt --recover` rather than `rmmod`/`modprobe`.
 - When pushing a child repo (`driver/`, `runtime/`, or `compiler/`), update and sign the submodule pointer commit in `dx-open-suite` immediately (`git commit -S`).
